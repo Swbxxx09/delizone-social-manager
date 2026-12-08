@@ -188,7 +188,15 @@ if(result){
   cancelled:'La autorización se canceló. Puedes volver a intentarlo.',
   missing:'Primero configura las claves del proveedor.',
   invalid:'La autorización expiró o no coincide con la sesión. Inténtalo de nuevo.',
-  error:'No se pudo completar la autorización. Comprueba los permisos, la URL de retorno y el modo de tu aplicación de desarrollador.'
+  error:'No se pudo completar la autorización. Comprueba los permisos y la configuración de Meta.',
+  credentials:'Meta rechazó las credenciales de la aplicación. Si restableciste el App Secret, guarda el nuevo en Conexiones y vuelve a autorizar.',
+  redirect:'Meta rechazó la URL de retorno. Revisa la URI OAuth válida en Meta for Developers.',
+  code:'Meta no aceptó el código de autorización. Vuelve a conectar desde esta página.',
+  token:'Meta no pudo completar el intercambio de autorización. Revisa el App ID, App Secret actualizado y la configuración de OAuth.',
+  pages:'Meta autorizó el acceso, pero no devolvió ninguna Fan Page. Revisa que tengas acceso a Deli Zone Fast Food y los permisos de páginas.',
+  permissions:'Meta rechazó el acceso a las páginas. Revisa pages_show_list y pages_read_engagement en la aplicación.',
+  pages_api:'Se autorizó Facebook, pero falló la consulta de páginas. Comprueba los permisos y el acceso de tu perfil a la Fan Page.',
+  provider:'El proveedor no completó la autorización. Revisa sus permisos y configuración.'
  };
  message(texts[result]||'Revisa las conexiones.',result==='ok'?'success':'error');
  query.delete('connection');
