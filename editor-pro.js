@@ -122,7 +122,7 @@ render=()=>{
   const meta=document.createElement('small');meta.textContent=(d.networks||[]).join(' · ')+' · '+(d.date||'Sin fecha')+(d.file?' · '+d.file:'');
   const buttons=document.createElement('div');buttons.className='dz-draft-actions';
   const edit=document.createElement('button');edit.className='secondary';edit.textContent='Editar borrador';
-  edit.onclick=()=>{title.value=d.title||'';caption.value=d.caption||'';format.value=d.format||'Publicación';byId('date').value=d.date||'';cta.value=d.cta||'';alt.value=d.alt||'';updateFormat();location.hash='compose';title.focus();trigger('Borrador cargado en el editor. Guarda una copia para conservar los cambios.')};
+  edit.onclick=()=>{title.value=d.title||'';caption.value=d.caption||'';format.value=d.format||'Publicación';byId('date').value=d.date||'';cta.value=d.cta||'';alt.value=d.alt||'';if(Array.isArray(d.networks)){document.querySelectorAll('#channels .net input[type=checkbox]').forEach(input=>{input.checked=d.networks.includes(input.value);input.dispatchEvent(new Event('change',{bubbles:true}))})}updateFormat();syncTabs();location.hash='compose';title.focus();trigger('Borrador cargado con sus redes seleccionadas. Guarda una copia para conservar los cambios.')};
   const del=document.createElement('button');del.className='secondary';del.textContent='Eliminar';del.onclick=()=>{if(confirm('¿Eliminar este borrador?')){drafts.splice(index,1);persist();render()}};
   buttons.append(edit,del);art.append(top,copy,meta,buttons);container.append(art);
  });
