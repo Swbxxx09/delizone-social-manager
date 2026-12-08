@@ -84,6 +84,14 @@ def oauth_callback(provider,origin):
  return origin+"/api/connections/"+provider+"/callback"
 
 class Handler(BaseHTTPRequestHandler):
+ def log_message(self,fmt,*args):
+  # Never log OAuth codes, states, tokens or query values in request URLs.
+  safe=[]
+  for arg in args:
+   if isinstance(arg,str) and (" /api/connections/" in arg or "access_token=" in arg or "code=" in arg):
+    arg=arg.split("?",1)[0]+" [query hidden]"
+   safe.append(arg)
+  super().log_message(fmt,*safe)
  def send(self,body,status=200,cookie=None,content_type="text/html; charset=utf-8"):
   data=body if isinstance(body,bytes) else body.encode("utf-8")
   self.send_response(status)
@@ -180,6 +188,7 @@ class Handler(BaseHTTPRequestHandler):
    if q.get("error") or not q.get("code"):return self.redirect("/?connection=cancelled#connections")
    with SOCIAL_LOCK:cfg=SOCIAL_CONFIG[provider].copy()
    if not cfg:return self.redirect("/?connection=missing#connections")
+   stage="token"
    try:
     uri=oauth_callback(provider,public_origin(self))
     code=q["code"][0]
@@ -188,6 +197,7 @@ class Handler(BaseHTTPRequestHandler):
       "client_id":cfg["client_id"],"client_secret":cfg["client_secret"],"redirect_uri":uri,"code":code}))
      user_token=token_result.get("access_token")
      if not user_token:raise ValueError("Meta no devolvió un token")
+     stage="pages"
      pages=request_json("https://graph.facebook.com/"+META_VERSION+"/me/accounts?"+urllib.parse.urlencode({
       "fields":"id,name,access_token",
       "limit":"100","access_token":user_token}))
@@ -197,7 +207,7 @@ class Handler(BaseHTTPRequestHandler):
        "token":page.get("access_token",user_token),"expiresAt":None,"platform":"facebook",
        "avatar":"https://graph.facebook.com/"+str(page["id"])+"/picture?type=normal",
        "profileUrl":"https://www.facebook.com/"+str(page["id"])})
-     if not accounts:raise ValueError("No aparecen Fan Pages administradas. Revisa los permisos en Meta.")
+     if not accounts:raise ValueError("NO_PAGES")
     else:
      result=request_json("https://open.tiktokapis.com/v2/oauth/token/",method="POST",form=True,payload={
       "client_key":cfg["client_id"],"client_secret":cfg["client_secret"],"code":code,
@@ -213,9 +223,21 @@ class Handler(BaseHTTPRequestHandler):
       "expiresAt":int(time.time()+int(result.get("expires_in",0)))}]
     with SOCIAL_LOCK:SOCIAL_ACCOUNTS[provider]=accounts
     return self.redirect("/?connection=ok#connections")
-   except Exception:
-    # Do not display provider errors in the URL: they may include sensitive details.
-    return self.redirect("/?connection=error#connections")
+   except Exception as exc:
+    # Only a fixed diagnostic code goes to the browser; never disclose tokens,
+    # OAuth codes, private secrets or raw provider responses.
+    description=str(exc).lower()
+    if "no_pages" in description:reason="pages"
+    elif provider=="meta" and stage=="token":
+     if any(t in description for t in ("secret","client","invalid oauth","app secret","invalid_client")):reason="credentials"
+     elif "redirect" in description:reason="redirect"
+     elif "expired" in description or "code" in description:reason="code"
+     else:reason="token"
+    elif provider=="meta" and stage=="pages":
+     if any(t in description for t in ("permission","access","scope")):reason="permissions"
+     else:reason="pages_api"
+    else:reason="provider"
+    return self.redirect("/?connection="+reason+"#connections")
   if path!="/":return self.send("No encontrado",404)
   if self.authenticated():return self.send((ROOT/"index.html").read_text(encoding="utf-8"))
   self.send(LOGIN.replace("MESSAGE",""))
