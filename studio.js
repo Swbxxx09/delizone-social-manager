@@ -3,7 +3,7 @@
 const root=document.getElementById('dzConnectionsRoot');
 if(!root)return;
 const providerDetails={
- meta:{title:'Facebook e Instagram',subtitle:'Conecta tu Fan Page y tu cuenta profesional de Instagram.',icon:'f',idTitle:'Meta App ID',secretTitle:'Meta App Secret',hint:'Crea una aplicación en Meta for Developers. Autoriza los permisos de páginas e Instagram.',start:true},
+ meta:{title:'Facebook · Fan Page',subtitle:'Conecta tu página de Facebook. Instagram requiere una autorización distinta.',icon:'f',idTitle:'Meta App ID',secretTitle:'Meta App Secret',hint:'Primero autoriza tu Fan Page con los permisos de páginas. La conexión de Instagram se configurará por separado con sus permisos oficiales.',start:true},
  tiktok:{title:'TikTok',subtitle:'Autoriza la cuenta de videos de Deli Zone mediante TikTok Login Kit.',icon:'♪',idTitle:'TikTok Client Key',secretTitle:'TikTok Client Secret',hint:'Debes configurar Login Kit y registrar exactamente la URL de retorno.',start:true},
  whatsapp:{title:'WhatsApp Business',subtitle:'Verifica el número comercial mediante la API oficial de Meta.',icon:'☎',idTitle:'Phone Number ID',secretTitle:'Access Token de WhatsApp',hint:'Necesitas el Phone Number ID y un token autorizado de WhatsApp Business Cloud API.',start:false}
 };
@@ -96,7 +96,7 @@ function providerCard(provider,info){
   try{
    await api('/api/connections/config',{provider,clientId:idInput.value.trim(),clientSecret:secretInput.value.trim()});
    secretInput.value='';idInput.value='';
-   message(provider==='whatsapp'?'WhatsApp Business verificado.':'Claves de '+info.title+' registradas temporalmente. Ahora pulsa Conectar cuenta y autoriza en la plataforma oficial.','success');
+   message(provider==='whatsapp'?'WhatsApp Business verificado.':'Claves de '+info.title+' registradas temporalmente. Pulsa Conectar cuenta para autorizar Facebook; Instagram necesita un flujo independiente.','success');
    await refresh();
   }catch(err){message(err.message,'error')}
   finally{save.disabled=false;card.classList.remove('dz-loading')}
