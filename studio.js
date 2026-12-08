@@ -104,29 +104,73 @@ function providerCard(provider,info){
  return card;
 }
 for(const [provider,details] of Object.entries(providerDetails))root.append(providerCard(provider,details));
+
+function safeProfileImage(value){
+ try{
+  const u=new URL(value);
+  if(u.protocol!=='https:')return null;
+  const h=u.hostname.toLowerCase();
+  if(h==='graph.facebook.com'||h.endsWith('.fbcdn.net')||h.endsWith('.cdninstagram.com')||h.endsWith('.tiktokcdn.com')||h.endsWith('.tiktokcdn-us.com'))return u.href;
+ }catch(e){}
+ return null;
+}
+function connectionCard(item,provider){
+ const type=item.platform||provider;
+ const labels={facebook:'Facebook · Fan Page',instagram:'Instagram profesional',tiktok:'TikTok',whatsapp:'WhatsApp Business'};
+ const symbols={facebook:'f',instagram:'◎',tiktok:'♪',whatsapp:'✆'};
+ const card=el('div','dz-connected-preview');
+ const avatar=el('div','dz-connected-avatar '+type);
+ const src=safeProfileImage(item.avatar);
+ if(src){
+  const img=document.createElement('img');
+  img.src=src;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
+  img.onerror=()=>{avatar.textContent=symbols[type]||'✓';img.remove()};
+  avatar.append(img);
+ }else avatar.textContent=symbols[type]||'✓';
+ const info=el('div','dz-connected-body');
+ info.append(el('small','dz-connected-platform',labels[type]||'Red social'));
+ info.append(el('strong','dz-connected-name',item.name||'Cuenta autorizada'));
+ const expired=Boolean(item.expiresAt&&Date.now()/1000>=item.expiresAt);
+ info.append(el('span','dz-connected-state'+(expired?' expired':''),expired?'⚠ Sesión vencida':'● Cuenta conectada'));
+ card.append(avatar,info);
+ try{
+  const profile=new URL(item.profileUrl);
+  if(profile.protocol==='https:'&&['www.facebook.com','facebook.com','www.instagram.com','instagram.com'].includes(profile.hostname)){
+   const link=el('a','dz-connected-link','Ver perfil ↗');link.href=profile.href;link.target='_blank';link.rel='noopener noreferrer';card.append(link);
+  }
+ }catch(e){}
+ return card;
+}
 function setState(payload){
  lastStatus=payload;
+ const gallery=document.getElementById('dzAllConnectedAccounts');
+ if(gallery)gallery.replaceChildren();
+ let total=0;
  for(const [provider,details] of Object.entries(providerDetails)){
   const c=allCards[provider];
-  const active=payload.accounts?.[provider]||[];
-  const configured=!!payload.configured?.[provider];
+  const active=Array.isArray(payload.accounts?.[provider])?payload.accounts[provider]:[];
+  const configured=Boolean(payload.configured?.[provider]);
+  total+=active.length;
   c.state.textContent=active.length?active.length+' conectada(s)':configured?'Claves guardadas':'Sin configurar';
   c.state.classList.toggle('on',active.length>0);
   c.accounts.replaceChildren();
   if(active.length){
+   c.accounts.append(el('small','dz-connected-label','CUENTAS AUTORIZADAS'));
    for(const item of active){
-    const line=el('div','dz-account','✓ '+String(item.name||provider));
-    if(item.expiresAt&&Date.now()/1000>item.expiresAt)line.append(el('small','',' — Token posiblemente vencido; vuelve a conectar'));
-    c.accounts.append(line);
+    c.accounts.append(connectionCard(item,provider));
+    if(gallery)gallery.append(connectionCard(item,provider));
    }
   }
   c.disconnect.hidden=!configured&&!active.length;
   if(c.connect)c.connect.disabled=!configured;
   if(c.callback)c.callback.textContent=payload.callbackUris?.[provider]||'No disponible';
  }
- const linked=Object.values(payload.accounts||{}).reduce((sum,arr)=>sum+(Array.isArray(arr)?arr.length:0),0);
+ const count=document.getElementById('dzAccountsPreviewCount');
+ if(count)count.textContent=String(total);
+ const empty=document.getElementById('dzConnectedEmpty');
+ if(empty)empty.hidden=total>0;
  const metric=document.getElementById('dzConnectedCount');
- if(metric)metric.textContent=String(linked);
+ if(metric)metric.textContent=String(total);
 }
 async function refresh(){
  try{
