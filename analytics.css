@@ -68,3 +68,25 @@ aside .dz-nav-subheading{padding:16px 11px 5px;color:#bc9d69;font-size:9px;lette
 @media(max-width:760px){aside .dz-nav-subheading{display:block!important;font-size:9px}.dz-social-analytics{padding:16px!important}.dz-analytics-top h2{font-size:25px!important}.dz-analytics-cards{gap:9px}.dz-analytics-tile{padding:11px 9px;min-height:80px;gap:9px}.dz-analytics-icon{width:34px;height:34px;border-radius:10px;font-size:20px}.dz-analytics-tile strong{font-size:12px}.dz-analytics-tile small{font-size:9px}.dz-tile-arrow{font-size:14px}.dz-overview-grid{grid-template-columns:1fr}.dz-stat{min-height:112px}.dz-stat small{font-size:9px}.dz-stat strong{font-size:24px}.dz-stat>span{font-size:9px}.dz-account-banner{gap:9px;padding:12px}.dz-account-banner>a{font-size:10px;padding:8px}.dz-platform-tabs a{padding:9px 10px;font-size:10px}.dz-chart-wrap{min-height:180px}.dz-analytics-panel{padding:16px}}
 @media(max-width:390px){.dz-analytics-cards{grid-template-columns:1fr}.dz-stat-grid{grid-template-columns:1fr}.dz-stat{min-height:80px;padding:13px}.dz-stat strong{font-size:28px}.dz-account-banner{flex-wrap:wrap}.dz-account-banner>a{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.dz-social-analytics *, .dz-social-analytics *:after,.dz-social-analytics *:before{transition:none!important;animation:none!important}}
+
+
+/* Analytics productivity upgrade: date ranges, export and polished mobile controls */
+.dz-analytics-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:15px 17px;margin:0 0 16px;border:1px solid #454b56;border-radius:14px;background:linear-gradient(110deg,#302b25,#212831)}
+.dz-analytics-toolbar>div:first-child{display:flex;flex-direction:column;gap:5px;flex:1;min-width:160px}
+.dz-analytics-toolbar strong{color:#f6e6cf;font-size:12px}
+.dz-analytics-toolbar small{font-size:10px;color:#a9b7c7;line-height:1.5}
+.dz-analytics-controls,.dz-chart-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.dz-period-group{display:inline-flex;padding:4px;gap:3px;background:#151d26;border:1px solid #3c4854;border-radius:10px}
+.dz-period-group .dz-period-button{min-height:34px!important;padding:7px 11px!important;margin:0!important;border:1px solid transparent!important;background:transparent!important;color:#b0bece!important;font-size:10px!important;font-weight:800!important;line-height:1.2!important;white-space:nowrap;box-shadow:none!important;transition:background .22s,color .22s,transform .22s!important}
+.dz-period-group .dz-period-button:hover{background:#39404a!important;color:#ffe0ac!important}
+.dz-period-group .dz-period-button.is-current{background:linear-gradient(115deg,#f8cb67,#f6a72e)!important;color:#251b12!important;border-color:#f2ad42!important;box-shadow:0 4px 13px #e9982726!important}
+.dz-export-button{min-height:40px!important;margin:0!important;padding:9px 13px!important;border:1px solid #8c6a3d!important;background:#3d3125!important;color:#ffe0a9!important;font-size:11px!important;white-space:nowrap}
+.dz-export-button:hover{background:#624728!important;transform:translateY(-2px)}
+.dz-last-updated{display:block;margin-top:10px!important;color:#96caa6!important;font-size:10px!important}
+.dz-chart-tools{justify-content:flex-end}
+.dz-chart-tools .dz-period-group .dz-period-button{min-height:29px!important;padding:6px 8px!important}
+.dz-chart-tools .dz-chart-period{display:none}
+@media(max-width:980px){.dz-chart-heading{flex-wrap:wrap}.dz-chart-tools{width:100%;justify-content:flex-start}.dz-analytics-toolbar{align-items:stretch}.dz-analytics-controls{width:100%}}
+@media(max-width:760px){.dz-analytics-toolbar{padding:12px;gap:12px}.dz-analytics-controls{justify-content:space-between}.dz-export-button{font-size:10px!important}.dz-chart-tools .dz-period-group{max-width:100%}.dz-chart-heading h3{font-size:16px!important}.dz-period-group .dz-period-button{padding:7px 9px!important}}
+@media(max-width:390px){.dz-analytics-controls{flex-direction:column;align-items:stretch}.dz-analytics-controls .dz-period-group{justify-content:center}.dz-analytics-controls .dz-export-button{width:100%}}
+@media(prefers-reduced-motion:reduce){.dz-analytics-toolbar *{transition:none!important;animation:none!important}}
