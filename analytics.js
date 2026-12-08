@@ -5,14 +5,14 @@ const reasons={not_connected:'Conecta tu cuenta para consultar estadísticas rea
 const $=id=>document.getElementById(id);
 const put=(node,value)=>{if(node)node.textContent=String(value)};
 const formatter=new Intl.NumberFormat('es-CO'),key='dz-analytics-history-v1';
-let latest=null,busy=false;
+let latest=null,busy=false,selectedDays=30;
 function history(){
  try{const obj=JSON.parse(localStorage.getItem(key)||'{}');if(obj&&typeof obj==='object'&&!Array.isArray(obj))return obj}catch(e){}
  return {};
 }
 function seriesFor(id){
  const items=history()[id]||[];
- return items.filter(p=>p&&/^\d{4}-\d{2}-\d{2}$/.test(p.date)&&Number.isSafeInteger(p.followers)&&p.followers>=0).sort((a,b)=>a.date.localeCompare(b.date)).slice(-30);
+ return items.filter(p=>p&&/^\d{4}-\d{2}-\d{2}$/.test(p.date)&&Number.isSafeInteger(p.followers)&&p.followers>=0).sort((a,b)=>a.date.localeCompare(b.date)).slice(-selectedDays);
 }
 function record(id,count){
  if(!Number.isSafeInteger(count)||count<0)return;
@@ -101,7 +101,8 @@ function render(data){
  }
  put($('dzOverviewFollowers'),available?formatter.format(sum):'—');
  put($('dzOverviewStatus'),available?available+' red(es) con cifras verificadas; las demás no se incluyen en el total':'Sin estadísticas verificadas: no se muestran cifras inventadas');
- put($('dzHistoryCoverage'),observations?observations+' mediciones locales registradas':'Todavía no se han registrado mediciones.');
+ put($('dzHistoryCoverage'),observations?observations+' mediciones locales en el período seleccionado':'Todavía no se han registrado mediciones.');
+ for(const indicator of document.querySelectorAll('.dz-chart-period'))put(indicator,'Últimos '+selectedDays+' días');
 }
 async function refresh(){
  if(busy)return;busy=true;
@@ -110,9 +111,46 @@ async function refresh(){
   const response=await fetch('/api/social/analytics',{cache:'no-store',credentials:'same-origin'});
   if(!response.ok)throw Error(response.status===401?'Tu sesión terminó. Inicia sesión de nuevo.':'No se pudieron consultar las estadísticas.');
   latest=await response.json();render(latest);
+  const timestamp=typeof latest.asOf==='number'?new Date(latest.asOf*1000):new Date();
+  put($('dzLastUpdated'),'Datos consultados: '+timestamp.toLocaleString('es-CO',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}));
  }catch(e){if(!latest)render({platforms:{}});put($('dzOverviewStatus'),e.message)}
  finally{busy=false;buttons.forEach(b=>b.disabled=false)}
 }
+
+const rangeButtons=[...document.querySelectorAll('.dz-period-button[data-days]')];
+function choosePeriod(days){
+ selectedDays=days;
+ for(const button of rangeButtons){
+  const active=Number(button.dataset.days)===days;
+  button.classList.toggle('is-current',active);
+  button.setAttribute('aria-pressed',String(active));
+ }
+ if(latest)render(latest);
+}
+rangeButtons.forEach(button=>button.addEventListener('click',()=>choosePeriod(Number(button.dataset.days))));
+function csvCell(value){
+ const s=String(value??'');
+ return '"'+s.replace(/"/g,'""')+'"';
+}
+$('dzExportAnalytics')?.addEventListener('click',()=>{
+ const rows=[['Red social','Fecha','Seguidores verificados','Origen']];
+ for(const id of platforms){
+  const measurements=seriesFor(id);
+  for(const item of measurements)rows.push([labels[id],item.date,String(item.followers),'Lectura de API guardada en este navegador']);
+ }
+ if(rows.length===1){
+  put($('dzOverviewStatus'),'No hay mediciones reales para exportar en el período seleccionado.');
+  return;
+ }
+ const content='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
+ const blob=new Blob([content],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download='deli-zone-seguidores-'+selectedDays+'-dias.csv';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+});
+
 $('dzAnalyticsRefresh')?.addEventListener('click',refresh);
 document.querySelectorAll('.dz-platform-refresh').forEach(b=>b.addEventListener('click',refresh));
 function sync(){document.querySelectorAll('.dz-platform-tabs a').forEach(a=>a.classList.toggle('active',a.hash===location.hash))}
