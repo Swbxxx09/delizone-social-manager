@@ -1,0 +1,178 @@
+(()=>{
+'use strict';
+const root=document.getElementById('dzConnectionsRoot');
+if(!root)return;
+const providerDetails={
+ meta:{title:'Facebook e Instagram',subtitle:'Conecta tu Fan Page y tu cuenta profesional de Instagram.',icon:'f',idTitle:'Meta App ID',secretTitle:'Meta App Secret',hint:'Crea una aplicación en Meta for Developers. Autoriza los permisos de páginas e Instagram.',start:true},
+ tiktok:{title:'TikTok',subtitle:'Autoriza la cuenta de videos de Deli Zone mediante TikTok Login Kit.',icon:'♪',idTitle:'TikTok Client Key',secretTitle:'TikTok Client Secret',hint:'Debes configurar Login Kit y registrar exactamente la URL de retorno.',start:true},
+ whatsapp:{title:'WhatsApp Business',subtitle:'Verifica el número comercial mediante la API oficial de Meta.',icon:'☎',idTitle:'Phone Number ID',secretTitle:'Access Token de WhatsApp',hint:'Necesitas el Phone Number ID y un token autorizado de WhatsApp Business Cloud API.',start:false}
+};
+const notice=document.getElementById('dzConnectionNotice');
+const allCards={};
+let lastStatus=null;
+const el=(tag,cls,txt)=>{
+ const node=document.createElement(tag);
+ if(cls)node.className=cls;
+ if(txt!==undefined)node.textContent=txt;
+ return node;
+};
+function message(msg,kind='info'){
+ if(!notice)return;
+ notice.className='dz-alert'+(kind==='success'?' success':kind==='error'?' error':'');
+ notice.textContent=msg;
+ notice.hidden=!msg;
+}
+async function api(path,data){
+ const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-DZ-Request':'1'},credentials:'same-origin',body:JSON.stringify(data)});
+ let payload={};
+ try{payload=await response.json()}catch{}
+ if(!response.ok)throw Error(payload.error||'El servidor no pudo completar esta operación.');
+ return payload;
+}
+function providerCard(provider,info){
+ const card=el('div','dz-connection-card');
+ const head=el('div','dz-cardhead');
+ const mark=el('div','dz-brandmark',info.icon);
+ const labels=el('div');
+ const title=el('h3','',info.title);
+ const small=el('small','',info.subtitle);
+ labels.append(title,small);
+ const state=el('span','dz-state','Sin configurar');
+ head.append(mark,labels,state);
+ card.append(head,el('p','',info.hint));
+ const accounts=el('div','dz-accounts');
+ card.append(accounts);
+ const form=el('form','dz-connect-form');
+ const idLabel=el('label','',info.idTitle);
+ const idInput=el('input','dz-field');
+ idInput.type='text';idInput.required=true;idInput.maxLength=150;idInput.autocomplete='off';
+ idInput.placeholder=provider==='whatsapp'?'Ej. 123456789012345':'Pega aquí el identificador';
+ idLabel.append(idInput);
+ const secretLabel=el('label','',info.secretTitle);
+ const secretInput=el('input','dz-field');
+ secretInput.type='password';secretInput.required=true;secretInput.maxLength=800;secretInput.autocomplete='new-password';
+ secretInput.placeholder='Clave privada (no se mostrará)';
+ secretLabel.append(secretInput);
+ const save=el('button','','Guardar claves de forma privada');
+ save.type='submit';
+ form.append(idLabel,secretLabel,save);
+ if(provider==='meta'||provider==='tiktok'){
+  const callbackLabel=el('small','', 'URL de retorno: cópiala y regístrala en tu panel de desarrollador.');
+  const callback=el('div','dz-callback','Se mostrará aquí');
+  const copy=el('button','secondary','Copiar URL de retorno');
+  copy.type='button';
+  copy.addEventListener('click',async()=>{
+   try{await navigator.clipboard.writeText(callback.textContent||'');message('URL de retorno copiada. Regístrala en la configuración oficial del proveedor.','success')}
+   catch{message('Selecciona y copia la URL de retorno manualmente.')}
+  });
+  const connect=el('button','','Conectar cuenta ↗');
+  connect.type='button';
+  connect.disabled=true;
+  connect.addEventListener('click',()=>{window.location.assign('/api/connections/start?provider='+encodeURIComponent(provider))});
+  const row=el('div','dz-button-row');
+  row.append(connect,copy);
+  card.append(form,callbackLabel,callback,row);
+  allCards[provider]={card,state,accounts,form,idInput,secretInput,save,connect,callback};
+ }else{
+  const note=el('small','dz-note','Esta conexión valida el número y los permisos. El envío de mensajes no se activa automáticamente.');
+  card.append(form,note);
+  allCards[provider]={card,state,accounts,form,idInput,secretInput,save};
+ }
+ const disconnect=el('button','secondary','Desconectar y borrar claves');
+ disconnect.type='button';
+ disconnect.hidden=true;
+ disconnect.addEventListener('click',async()=>{
+  if(!confirm('¿Desconectar '+info.title+' y borrar su configuración de esta sesión del servidor?'))return;
+  disconnect.disabled=true;
+  try{await api('/api/connections/disconnect',{provider});message('Configuración de '+info.title+' borrada del servidor.','success');await refresh()}
+  catch(e){message(e.message,'error')}
+  finally{disconnect.disabled=false}
+ });
+ card.append(disconnect);
+ allCards[provider].disconnect=disconnect;
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  save.disabled=true;card.classList.add('dz-loading');
+  try{
+   await api('/api/connections/config',{provider,clientId:idInput.value.trim(),clientSecret:secretInput.value.trim()});
+   secretInput.value='';idInput.value='';
+   message(provider==='whatsapp'?'WhatsApp Business verificado.':'Claves de '+info.title+' registradas temporalmente. Ahora pulsa Conectar cuenta y autoriza en la plataforma oficial.','success');
+   await refresh();
+  }catch(err){message(err.message,'error')}
+  finally{save.disabled=false;card.classList.remove('dz-loading')}
+ });
+ return card;
+}
+for(const [provider,details] of Object.entries(providerDetails))root.append(providerCard(provider,details));
+function setState(payload){
+ lastStatus=payload;
+ for(const [provider,details] of Object.entries(providerDetails)){
+  const c=allCards[provider];
+  const active=payload.accounts?.[provider]||[];
+  const configured=!!payload.configured?.[provider];
+  c.state.textContent=active.length?active.length+' conectada(s)':configured?'Claves guardadas':'Sin configurar';
+  c.state.classList.toggle('on',active.length>0);
+  c.accounts.replaceChildren();
+  if(active.length){
+   for(const item of active){
+    const line=el('div','dz-account','✓ '+String(item.name||provider));
+    if(item.expiresAt&&Date.now()/1000>item.expiresAt)line.append(el('small','',' — Token posiblemente vencido; vuelve a conectar'));
+    c.accounts.append(line);
+   }
+  }
+  c.disconnect.hidden=!configured&&!active.length;
+  if(c.connect)c.connect.disabled=!configured;
+  if(c.callback)c.callback.textContent=payload.callbackUris?.[provider]||'No disponible';
+ }
+ const linked=Object.values(payload.accounts||{}).reduce((sum,arr)=>sum+(Array.isArray(arr)?arr.length:0),0);
+ const metric=document.getElementById('dzConnectedCount');
+ if(metric)metric.textContent=String(linked);
+}
+async function refresh(){
+ try{
+  const response=await fetch('/api/connections/status',{credentials:'same-origin',cache:'no-store'});
+  if(!response.ok)throw Error(response.status===401?'La sesión expiró: vuelve a iniciar sesión.':'No se pudo consultar el servidor.');
+  setState(await response.json());
+ }catch(e){message(e.message,'error')}
+}
+document.getElementById('dzRefreshConnections')?.addEventListener('click',refresh);
+const query=new URLSearchParams(location.search);
+const result=query.get('connection');
+if(result){
+ const texts={
+  ok:'La plataforma devolvió la autorización. Revisa las cuentas que aparecen conectadas.',
+  cancelled:'La autorización se canceló. Puedes volver a intentarlo.',
+  missing:'Primero configura las claves del proveedor.',
+  invalid:'La autorización expiró o no coincide con la sesión. Inténtalo de nuevo.',
+  error:'No se pudo completar la autorización. Comprueba los permisos, la URL de retorno y el modo de tu aplicación de desarrollador.'
+ };
+ message(texts[result]||'Revisa las conexiones.',result==='ok'?'success':'error');
+ query.delete('connection');
+ history.replaceState({},'',location.pathname+(query.toString()?'?'+query.toString():'')+location.hash);
+}
+refresh();
+
+const mobile=document.createElement('nav');mobile.className='dz-mobile-bottom';mobile.setAttribute('aria-label','Navegación rápida');
+const navItems=[['#home','⌂','Inicio'],['#compose','＋','Crear'],['#library','▤','Borradores'],['#calendar','▦','Calendario'],['#connections','⚙','Conectar']];
+for(const [target,icon,title] of navItems){
+ const a=el('a','');
+ a.href=target;a.append(el('b','',icon),el('span','',title));
+ mobile.append(a);
+}
+document.body.append(mobile);
+function activateMobile(){
+ mobile.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.hash===(location.hash||'#home')));
+}
+window.addEventListener('hashchange',activateMobile);activateMobile();
+const header=document.querySelector('header');
+if(header){
+ const open=el('button','dz-nav-open','☰ Menú');
+ open.type='button';open.style.display='';
+ open.addEventListener('click',()=>{
+  const aside=document.querySelector('aside');
+  const opened=aside?.classList.toggle('open');
+  document.getElementById('navToggle')?.setAttribute('aria-expanded',String(!!opened));
+ });
+ header.append(open);
+}
+})();
