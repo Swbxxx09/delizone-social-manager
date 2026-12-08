@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parent
 SALT=bytes.fromhex("8898c050a45d6c0efde3b1c642ce8693")
 DIGEST="23544188cd8ea5e2c94e36c2a44bc902d5c7d64d40b52ccf0896b5c28ddaa264"
 SESSIONS={}
-LOGIN="""<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><link rel="icon" href="/logo.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>Deli Zone | Acceso privado</title><style>*{box-sizing:border-box}body{margin:0;background:#11151d;color:white;font:16px system-ui;min-height:100vh;display:grid;place-items:center;padding:20px}main{width:min(100%,420px);background:#1e2530;border:1px solid #394252;border-radius:22px;padding:36px}h1{color:#ffc343;margin:0;font-size:36px}small,p{color:#b5bfce}label{display:block;margin:18px 0 6px}input,button{width:100%;padding:14px;border-radius:9px;font:inherit}input{background:#11151d;color:white;border:1px solid #495569}button{background:#ffc343;color:#171717;border:0;font-weight:bold;margin-top:24px;cursor:pointer}body{background:radial-gradient(ellipse at 15% 20%,#6a3020,#171717 60%)}main{background:#fff;color:#17253d;box-shadow:0 24px 90px #0005;border:0}h1{color:#17253d}small,p{color:#65748a}input{background:#f5f7fb;color:#17253d;border:1px solid #d5dce7}button{background:#ffc343}  .login-logo{display:block;width:145px;height:145px;margin:0 auto 18px;filter:drop-shadow(0 8px 18px #ff81002b)}main{text-align:center}form{text-align:left}button{background:linear-gradient(110deg,#ffc343,#ff921b)}@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes logo{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:no-preference){main{animation:enter .5s ease both}.login-logo{animation:logo .7s ease both}button{transition:transform .2s}button:active{transform:scale(.98)}} </style><main><img class="login-logo" src="/logo.png" alt="Deli Zone Fast Food"><h1>DELI ZONE</h1><small>SOCIAL MANAGER 6.0 · FAST FOOD</small><h2>Acceso privado</h2><p>Bienvenido a tu centro de publicaciones.</p><form method=post action=/login><label for=u>Usuario</label><input id=u name=user autocomplete=username required><label for=p>Contraseña</label><input id=p name=password type=password autocomplete=current-password required><button>Iniciar sesión</button></form><p>MESSAGE</p></main></html>"""
+LOGIN="""<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><link rel="icon" href="/logo.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>Deli Zone | Acceso privado</title><style>*{box-sizing:border-box}body{margin:0;background:#11151d;color:white;font:16px system-ui;min-height:100vh;display:grid;place-items:center;padding:20px}main{width:min(100%,420px);background:#1e2530;border:1px solid #394252;border-radius:22px;padding:36px}h1{color:#ffc343;margin:0;font-size:36px}small,p{color:#b5bfce}label{display:block;margin:18px 0 6px}input,button{width:100%;padding:14px;border-radius:9px;font:inherit}input{background:#11151d;color:white;border:1px solid #495569}button{background:#ffc343;color:#171717;border:0;font-weight:bold;margin-top:24px;cursor:pointer}body{background:radial-gradient(ellipse at 15% 20%,#6a3020,#171717 60%)}main{background:#fff;color:#17253d;box-shadow:0 24px 90px #0005;border:0}h1{color:#17253d}small,p{color:#65748a}input{background:#f5f7fb;color:#17253d;border:1px solid #d5dce7}button{background:#ffc343}  .login-logo{display:block;width:145px;height:145px;margin:0 auto 18px;filter:drop-shadow(0 8px 18px #ff81002b)}main{text-align:center}form{text-align:left}button{background:linear-gradient(110deg,#ffc343,#ff921b)}@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes logo{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:no-preference){main{animation:enter .5s ease both}.login-logo{animation:logo .7s ease both}button{transition:transform .2s}button:active{transform:scale(.98)}} </style><style>body{background:radial-gradient(circle at 60% -10%,#7b371d55,transparent 45%),radial-gradient(circle at -10% 100%,#7f421e25,transparent 35%),#0d1015;color:#f8f5ee;font-family:system-ui,-apple-system,sans-serif}main{background:#1b2028;color:#fff;border:1px solid #54402e;box-shadow:0 25px 90px #0009;border-radius:25px;position:relative;overflow:hidden}main:before{content:'';position:absolute;left:18%;right:18%;top:0;height:2px;background:linear-gradient(90deg,transparent,#ffb740,transparent)}h1{color:#fff;font-weight:900}small,p{color:#aeb4bf}main h2{color:#f7f4ee}input{color:#fff;background:#10151d;border:1px solid #414c58}input:focus{outline:2px solid #ffbb4666}label{color:#e6d9c9}button{background:linear-gradient(110deg,#ffd06b,#ffa42c);color:#211b14} .login-logo{width:135px;height:135px;border-radius:50%;object-fit:cover;animation:dzLoginFloat 4.5s ease-in-out infinite;box-shadow:0 0 37px #f787264a}@keyframes dzLoginFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@media(prefers-reduced-motion:reduce){.login-logo,main{animation:none!important}}</style><main><img class="login-logo" src="/logo.png" alt="Deli Zone Fast Food"><h1>DELI ZONE</h1><small>SOCIAL MANAGER 6.0 · FAST FOOD</small><h2>Acceso privado</h2><p>Bienvenido a tu centro de publicaciones.</p><form method=post action=/login><label for=u>Usuario</label><input id=u name=user autocomplete=username required><label for=p>Contraseña</label><input id=p name=password type=password autocomplete=current-password required><button>Iniciar sesión</button></form><p>MESSAGE</p></main></html>"""
 
 import json, threading, urllib.request, urllib.parse, urllib.error
 from datetime import datetime
@@ -18,6 +18,8 @@ SOCIAL_CONFIG={"meta":{},"tiktok":{},"whatsapp":{}}
 SOCIAL_ACCOUNTS={"meta":[],"tiktok":[],"whatsapp":[]}
 OAUTH_STATES={}
 SOCIAL_LOCK=threading.RLock()
+LOGIN_ATTEMPTS={}
+LOGIN_LOCK=threading.Lock()
 PROVIDERS=("meta","tiktok","whatsapp")
 META_VERSION="v21.0"
 
@@ -201,11 +203,18 @@ class Handler(BaseHTTPRequestHandler):
     data=parse_qs(self.rfile.read(n).decode())
    except Exception:return self.send("Solicitud inválida",400)
    user=data.get("user",[""])[0];pw=data.get("password",[""])[0]
+   ip=self.client_address[0]
+   with LOGIN_LOCK:
+    failures=[x for x in LOGIN_ATTEMPTS.get(ip,[]) if x>time.time()-900]
+    LOGIN_ATTEMPTS[ip]=failures
+    if len(failures)>=7:
+     return self.send(LOGIN.replace("MESSAGE","Demasiados intentos. Inténtalo de nuevo en 15 minutos."),429)
    configured=os.environ.get("DZ_PASSWORD")
    actual=hashlib.pbkdf2_hmac("sha256",pw.encode(),SALT,600000).hex()
    if user=="DELIZONE2027" and (hmac.compare_digest(pw.encode(),configured.encode()) if configured else hmac.compare_digest(actual,DIGEST)):
     token=secrets.token_urlsafe(32);SESSIONS[token]=time.time()+28800
     return self.redirect("/",cookie="dz="+token+"; Path=/; HttpOnly; SameSite=Lax; Max-Age=28800")
+   with LOGIN_LOCK:LOGIN_ATTEMPTS.setdefault(ip,[]).append(time.time())
    time.sleep(1)
    return self.send(LOGIN.replace("MESSAGE","Usuario o contraseña incorrectos."),401)
   if not path.startswith("/api/connections/"):return self.send("No encontrado",404)
