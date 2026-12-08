@@ -205,3 +205,41 @@ aside a[aria-current=page]{background:linear-gradient(90deg,#ffbd4930,#fba1320d)
 @media(prefers-reduced-motion:reduce){
  body.dz-one-view main#home > section:not([hidden]){animation:none!important}
 }
+
+
+/* Connected account previews */
+.dz-linked-overview{padding:22px;margin:22px 0;background:linear-gradient(135deg,#222b31,#201f24);border:1px solid #67503b;border-radius:19px;position:relative;overflow:hidden}
+.dz-linked-overview:before{content:'';position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,#ff9236,#ffc46c,transparent)}
+.dz-linked-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:15px}
+.dz-linked-heading h3{font:800 21px 'Bricolage Grotesque',sans-serif;color:#fff;margin:8px 0 6px}
+.dz-linked-heading p{font-size:11px!important;color:#b9c3ce!important;line-height:1.55;margin:0!important}
+.dz-linked-count{display:inline-grid;place-items:center;min-width:25px;height:25px;padding:0 7px;background:#493725;color:#ffd18a;border-radius:100px;font:800 12px 'DM Sans',sans-serif;vertical-align:middle}
+.dz-linked-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.dz-linked-empty{display:flex;align-items:center;flex-direction:column;justify-content:center;text-align:center;gap:8px;padding:23px 16px;background:#1a2129;border:1px dashed #515762;border-radius:13px}
+.dz-linked-empty[hidden]{display:none!important}
+.dz-linked-empty>span{color:#e7b46f;font-size:35px}
+.dz-linked-empty strong{color:#e8dfd2;font-size:13px}
+.dz-linked-empty p{max-width:410px;color:#aebac7!important;font-size:11px!important;line-height:1.6!important;margin:0!important}
+.dz-connected-label{color:#ffc77c!important;font-size:9px;font-weight:800;letter-spacing:1.3px;margin:11px 0 0}
+.dz-connected-preview{min-width:0;display:flex;align-items:center;gap:12px;background:#1b232c;border:1px solid #3f544c;border-radius:14px;padding:14px;transition:transform .24s,border-color .24s,box-shadow .24s;animation:dzConnectedArrive .4s both}
+.dz-connected-preview:hover{transform:translateY(-3px);border-color:#7eae83;box-shadow:0 10px 28px #0003}
+.dz-connected-avatar{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#314357;color:#fff;font-size:25px;font-weight:900;overflow:hidden;border:2px solid #77745b}
+.dz-connected-avatar.facebook{background:#205cae}.dz-connected-avatar.instagram{background:linear-gradient(140deg,#7950b7,#d04280,#ff9c45)}
+.dz-connected-avatar.tiktok{background:#101216}.dz-connected-avatar.whatsapp{background:#188650}
+.dz-connected-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.dz-connected-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
+.dz-connected-platform{font-size:10px!important;color:#b7c4cd!important;line-height:1.4}
+.dz-connected-name{color:#fff;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.dz-connected-state{font-size:10px;font-weight:800;color:#99e1b1}
+.dz-connected-state.expired{color:#ffbd87}
+.dz-connected-link{font-size:10px;color:#ffd394!important;font-weight:700;text-decoration:none;white-space:nowrap;padding:7px;border:1px solid #554a36;border-radius:8px;transition:background .2s}
+.dz-connected-link:hover{background:#493821}
+.dz-accounts{display:flex;flex-direction:column;gap:9px}
+.dz-accounts .dz-connected-preview{padding:11px;gap:9px}
+.dz-accounts .dz-connected-avatar{width:38px;height:38px;font-size:19px}
+.dz-accounts .dz-connected-link{font-size:9px;padding:5px}
+@keyframes dzConnectedArrive{from{opacity:0;transform:translateY(11px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:930px){.dz-linked-gallery{grid-template-columns:1fr}}
+@media(max-width:760px){.dz-linked-overview{padding:16px;margin:14px 0}.dz-linked-heading h3{font-size:18px}.dz-connected-preview{padding:12px;gap:10px}.dz-connected-avatar{width:45px;height:45px;font-size:22px}.dz-connected-link{font-size:9px}.dz-accounts .dz-connected-preview{flex-wrap:wrap}}
+@media(max-width:380px){.dz-connected-preview{flex-wrap:wrap}.dz-connected-link{margin-left:56px}}
+@media(prefers-reduced-motion:reduce){.dz-connected-preview{animation:none!important;transition:none!important}}
