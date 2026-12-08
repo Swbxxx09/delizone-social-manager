@@ -144,7 +144,7 @@ class Handler(BaseHTTPRequestHandler):
    if not self.authenticated():return self.reject()
    with SOCIAL_LOCK:
     result={"configured":{key:bool(SOCIAL_CONFIG[key]) for key in PROVIDERS},
-     "accounts":{key:[{"id":a["id"],"name":a["name"],"expiresAt":a.get("expiresAt")} for a in SOCIAL_ACCOUNTS[key]] for key in PROVIDERS},
+     "accounts":{key:[{"id":a["id"],"name":a["name"],"expiresAt":a.get("expiresAt"),"platform":a.get("platform",key),"avatar":a.get("avatar"),"profileUrl":a.get("profileUrl"),"username":a.get("username")} for a in SOCIAL_ACCOUNTS[key]] for key in PROVIDERS},
      "callbackUris":{key:oauth_callback(key,public_origin(self)) for key in ("meta","tiktok")},
      "temporaryStorage":True}
    return self.send_json(result)
@@ -189,16 +189,21 @@ class Handler(BaseHTTPRequestHandler):
      user_token=token_result.get("access_token")
      if not user_token:raise ValueError("Meta no devolvió un token")
      pages=request_json("https://graph.facebook.com/"+META_VERSION+"/me/accounts?"+urllib.parse.urlencode({
-      "fields":"id,name,access_token,instagram_business_account{id,username}",
+      "fields":"id,name,access_token,instagram_business_account{id,username,profile_picture_url}",
       "limit":"100","access_token":user_token}))
      accounts=[]
      for page in pages.get("data",[]):
       accounts.append({"id":"page:"+str(page["id"]),"name":page.get("name","Página de Facebook"),
-       "token":page.get("access_token",user_token),"expiresAt":None})
+       "token":page.get("access_token",user_token),"expiresAt":None,"platform":"facebook",
+       "avatar":"https://graph.facebook.com/"+str(page["id"])+"/picture?type=normal",
+       "profileUrl":"https://www.facebook.com/"+str(page["id"])})
       ig=page.get("instagram_business_account")
       if ig:
        accounts.append({"id":"instagram:"+str(ig["id"]),"name":"Instagram @"+ig.get("username",str(ig["id"])),
-        "token":page.get("access_token",user_token),"expiresAt":None})
+        "token":page.get("access_token",user_token),"expiresAt":None,
+        "platform":"instagram","username":ig.get("username",""),
+        "avatar":ig.get("profile_picture_url"),
+        "profileUrl":"https://www.instagram.com/"+urllib.parse.quote(ig.get("username",""))+"/" if ig.get("username") else None})
      if not accounts:raise ValueError("No aparecen Fan Pages administradas. Revisa los permisos en Meta.")
     else:
      result=request_json("https://open.tiktokapis.com/v2/oauth/token/",method="POST",form=True,payload={
@@ -206,11 +211,12 @@ class Handler(BaseHTTPRequestHandler):
       "grant_type":"authorization_code","redirect_uri":uri})
      access=result.get("access_token")
      if not access:raise ValueError("TikTok no devolvió un token")
-     user=request_json("https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name",
+     user=request_json("https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name,avatar_url",
       headers={"Authorization":"Bearer "+access})
      info=user.get("data",{}).get("user",{})
      accounts=[{"id":str(info.get("open_id") or result.get("open_id") or "tiktok"),
-      "name":info.get("display_name") or "Cuenta TikTok","token":access,
+      "name":info.get("display_name") or "Cuenta TikTok","token":access,"platform":"tiktok",
+      "avatar":info.get("avatar_url"),
       "expiresAt":int(time.time()+int(result.get("expires_in",0)))}]
     with SOCIAL_LOCK:SOCIAL_ACCOUNTS[provider]=accounts
     return self.redirect("/?connection=ok#connections")
@@ -261,7 +267,7 @@ class Handler(BaseHTTPRequestHandler):
      result=request_json("https://graph.facebook.com/"+META_VERSION+"/"+urllib.parse.quote(client_id)+"?fields=id,display_phone_number,verified_name",
       headers={"Authorization":"Bearer "+client_secret})
      accounts=[{"id":result.get("id",client_id),"name":result.get("verified_name") or result.get("display_phone_number") or "WhatsApp Business",
-      "token":client_secret,"expiresAt":None}]
+      "token":client_secret,"expiresAt":None,"platform":"whatsapp"}]
     except Exception:return self.send_json({"error":"WhatsApp no pudo verificar los datos. Revisa el Phone Number ID, token y permisos."},422)
     with SOCIAL_LOCK:
      SOCIAL_CONFIG["whatsapp"]={"client_id":client_id,"client_secret":client_secret}
