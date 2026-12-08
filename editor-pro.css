@@ -111,3 +111,25 @@
 @media (min-width:761px) and (max-width:990px){.dz-preview-phone{max-width:410px}}
 
 .dz-preview-phone:has(.dz-preview-canvas[data-ratio=portrait]){max-width:320px}
+
+
+/* Planning and manual publishing actions */
+.dz-publish-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important;margin-top:8px}
+.dz-publish-actions button{min-width:0!important;margin:0!important;min-height:48px!important;font-weight:800!important;line-height:1.35!important}
+.dz-publish-actions #save{grid-column:auto!important;min-width:0!important;background:linear-gradient(110deg,#ffcb55,#fba72e)!important;color:#21180f!important}
+.dz-publish-actions .dz-publish-now{background:linear-gradient(110deg,#2f8f61,#54d38b)!important;color:#0a2216!important;box-shadow:0 8px 22px #2bb97333!important}
+.dz-publish-actions .dz-publish-now:hover{box-shadow:0 11px 30px #39d78d50!important;transform:translateY(-2px)}
+.dz-publish-help{font-size:11px!important;line-height:1.7!important;color:#b4c0cd!important;margin:0!important}
+.dz-publish-panel{background:linear-gradient(145deg,#203329,#1c2929);border:1px solid #4f9970;border-radius:16px;padding:18px;animation:dzEditorRise .34s ease both}
+.dz-publish-panel[hidden]{display:none!important}
+.dz-publish-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dz-publish-panel-head strong{font-size:14px;color:#b9f1ca}
+.dz-publish-panel-head button{margin:0!important;min-height:32px!important;padding:5px 10px!important}
+.dz-publish-panel p{font-size:11px!important;line-height:1.7!important;margin:12px 0!important;color:#d0e8d9!important}
+.dz-publish-panel small{display:block;font-size:10px;line-height:1.6;color:#9fb9ab!important;margin-top:12px}
+.dz-publish-destinations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.dz-publish-destination{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:43px;padding:10px 12px;color:#e2ffec!important;background:#2b4b3c;border:1px solid #5f9e7a;border-radius:10px;font-size:11px;font-weight:800;text-align:center;transition:background .2s,transform .2s}
+.dz-publish-destination:hover{transform:translateY(-2px);background:#37644b}
+@media(max-width:760px){.dz-publish-actions{gap:8px!important}.dz-publish-actions #save{grid-column:auto!important}.dz-publish-actions button{font-size:11px!important;padding:10px 7px!important}.dz-publish-destinations{grid-template-columns:1fr}}
+@media(max-width:370px){.dz-publish-actions{grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){.dz-publish-panel{animation:none!important}}
