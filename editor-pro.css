@@ -98,3 +98,14 @@
 @media(max-width:760px){.dz-section-heading{align-items:flex-start}.dz-format-strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dz-format-strip button{min-height:65px;padding:8px 2px;font-size:18px}.dz-format-strip button span{font-size:9px;line-height:1.4}.dz-editor{gap:12px}.dz-field-block{padding:14px}.dz-preview-shell{padding:16px!important}.dz-editor-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dz-editor-actions #save{grid-column:1/-1}.dz-preview-phone{max-width:370px}.dz-field-block input,.dz-field-block textarea,.dz-field-block select{font-size:16px!important}}
 @media(max-width:420px){.dz-field-block{padding:12px}.dz-format-strip button{min-height:60px}.dz-status-chip{padding:7px 9px}.dz-section-heading h2{font-size:23px!important}.dz-preview-canvas[data-ratio=portrait]{aspect-ratio:9/11}.dz-row-between{gap:5px}.dz-row-between .dz-help{min-width:100%}.dz-mini-button{margin-top:1px!important}}
 @media(prefers-reduced-motion:reduce){.dz-compose *, .dz-compose *:before,.dz-compose *:after,.dz-draft-row{animation:none!important;transition:none!important}}
+
+/* Final touch refinements across browser and device sizes */
+.dz-compose #media{display:block!important;width:100%!important;background:transparent!important;border:0!important;border-radius:0!important;padding:6px 0!important;margin:0!important;color:#cbd0d9!important;font-size:11px!important}
+.dz-compose #preview{margin-top:12px!important;background:#12171f!important;padding:8px!important}
+.dz-compose #preview:empty{display:none!important}
+.dz-compose #status:empty{display:none}
+.dz-compose #status:not(:empty){display:block;border:1px solid #785c39;background:#362b21!important;color:#ffd69a!important;padding:13px!important;border-radius:10px}
+.dz-compose #dzTitleGroup[hidden]{display:none!important}
+.dz-compose .dz-upload-card:hover .dz-upload-icon{background:#775029;box-shadow:0 0 22px #ffba4333}
+.dz-compose .dz-field-block textarea#caption{color:#f9f5ee!important}
+@media (min-width:761px) and (max-width:990px){.dz-preview-phone{max-width:410px}}
