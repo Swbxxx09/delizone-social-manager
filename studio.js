@@ -271,59 +271,5 @@ channelInputs.forEach(input=>input.addEventListener('change',updateDestinations)
 updateDestinations();
 
 
-/* Vista por categoría: navegación tipo app, sin secciones apiladas. */
-const views=['home','compose','library','channels','calendar','finanzas','assets','templates','analytics','facebook','instagram','tiktok','whatsapp','connections'];
-const appMain=document.querySelector('main#home');
-const topElements=appMain?[
-  appMain.querySelector(':scope > .eyebrow'),
-  appMain.querySelector(':scope > h1'),
-  appMain.querySelector(':scope > p'),
-  appMain.querySelector(':scope > .hero'),
-  appMain.querySelector(':scope > .metrics')
-].filter(Boolean):[];
-const sections=Object.fromEntries(views.filter(id=>id!=='home').map(id=>[id,document.getElementById(id)]));
-function viewFromHash(){
- const id=decodeURIComponent(location.hash.slice(1)).toLowerCase();
- return views.includes(id)?id:'home';
-}
-function showAppView(){
- if(!appMain)return;
- const current=viewFromHash();
- appMain.setAttribute('data-dz-current-view',current);
- for(const node of topElements){
-  node.hidden=current!=='home';
-  node.setAttribute('aria-hidden',String(current!=='home'));
- }
- for(const [id,node] of Object.entries(sections)){
-  if(!node)continue;
-  const hidden=current!==id;
-  node.hidden=hidden;
-  node.setAttribute('aria-hidden',String(hidden));
- }
- const navLinks=document.querySelectorAll('aside a[href^="#"],.dz-mobile-bottom a[href^="#"]');
- navLinks.forEach(link=>{
-  const active=link.hash==='#'+current;
-  link.classList.toggle('active',active);
-  if(active)link.setAttribute('aria-current','page');
-  else link.removeAttribute('aria-current');
- });
- const side=document.querySelector('aside');
- side?.classList.remove('open');
- document.getElementById('navToggle')?.setAttribute('aria-expanded','false');
- document.body.classList.add('dz-one-view');
- // Keep the selected screen at the top instead of jumping to a buried anchor.
- requestAnimationFrame(()=>{
-  document.documentElement.style.scrollBehavior='auto';
-  window.scrollTo(0,0);
-  requestAnimationFrame(()=>{document.documentElement.style.scrollBehavior=''});
- });
-}
-window.addEventListener('hashchange',showAppView);
-document.querySelectorAll('aside a[href^="#"],.dz-mobile-bottom a[href^="#"]').forEach(link=>{
- link.addEventListener('click',()=>{
-  if(location.hash===link.hash)showAppView();
- });
-});
-showAppView();
 
 })();
