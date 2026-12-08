@@ -162,7 +162,7 @@ class Handler(BaseHTTPRequestHandler):
    uri=oauth_callback(provider,public_origin(self))
    if provider=="meta":
     q={"client_id":cfg["client_id"],"redirect_uri":uri,"state":state,
-     "response_type":"code","scope":"pages_show_list,pages_read_engagement,instagram_basic"}
+     "response_type":"code","scope":"pages_show_list,pages_read_engagement"}
     dest="https://www.facebook.com/"+META_VERSION+"/dialog/oauth?"+urllib.parse.urlencode(q)
    else:
     q={"client_key":cfg["client_id"],"redirect_uri":uri,"state":state,
@@ -189,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
      user_token=token_result.get("access_token")
      if not user_token:raise ValueError("Meta no devolvió un token")
      pages=request_json("https://graph.facebook.com/"+META_VERSION+"/me/accounts?"+urllib.parse.urlencode({
-      "fields":"id,name,access_token,instagram_business_account{id,username,profile_picture_url}",
+      "fields":"id,name,access_token",
       "limit":"100","access_token":user_token}))
      accounts=[]
      for page in pages.get("data",[]):
@@ -197,13 +197,6 @@ class Handler(BaseHTTPRequestHandler):
        "token":page.get("access_token",user_token),"expiresAt":None,"platform":"facebook",
        "avatar":"https://graph.facebook.com/"+str(page["id"])+"/picture?type=normal",
        "profileUrl":"https://www.facebook.com/"+str(page["id"])})
-      ig=page.get("instagram_business_account")
-      if ig:
-       accounts.append({"id":"instagram:"+str(ig["id"]),"name":"Instagram @"+ig.get("username",str(ig["id"])),
-        "token":page.get("access_token",user_token),"expiresAt":None,
-        "platform":"instagram","username":ig.get("username",""),
-        "avatar":ig.get("profile_picture_url"),
-        "profileUrl":"https://www.instagram.com/"+urllib.parse.quote(ig.get("username",""))+"/" if ig.get("username") else None})
      if not accounts:raise ValueError("No aparecen Fan Pages administradas. Revisa los permisos en Meta.")
     else:
      result=request_json("https://open.tiktokapis.com/v2/oauth/token/",method="POST",form=True,payload={
