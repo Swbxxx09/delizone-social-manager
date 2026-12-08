@@ -1,0 +1,6 @@
+DELI ZONE SOCIAL MANAGER 6.0
+Local: python3 server.py; abrir http://127.0.0.1:8765.
+Render: Web Service Python, build command python -m py_compile server.py, start command python server.py. Subir archivos a repositorio privado. Configurar DZ_PASSWORD con una contraseña nueva y fuerte en Environment. Usuario DELIZONE2027. No subir contraseñas a GitHub. El servidor exige DZ_PASSWORD en Render.
+Los borradores y multimedia siguen siendo locales al navegador. No hay publicación automática ni sincronización. No se ha realizado auditoría de seguridad; reforzar autenticación y límites de intentos antes de producción.
+
+Logo original recortado de captura; animaciones CSS respetan preferencias de movimiento reducido.
