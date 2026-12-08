@@ -243,3 +243,18 @@ aside a[aria-current=page]{background:linear-gradient(90deg,#ffbd4930,#fba1320d)
 @media(max-width:760px){.dz-linked-overview{padding:16px;margin:14px 0}.dz-linked-heading h3{font-size:18px}.dz-connected-preview{padding:12px;gap:10px}.dz-connected-avatar{width:45px;height:45px;font-size:22px}.dz-connected-link{font-size:9px}.dz-accounts .dz-connected-preview{flex-wrap:wrap}}
 @media(max-width:380px){.dz-connected-preview{flex-wrap:wrap}.dz-connected-link{margin-left:56px}}
 @media(prefers-reduced-motion:reduce){.dz-connected-preview{animation:none!important;transition:none!important}}
+
+
+/* Independent single-screen navigation: exactly one category is visible */
+main#home.dz-view-ready > section[id]{display:none!important}
+body.dz-one-view main#home.dz-view-ready > section[id]:not([hidden]){display:block!important}
+main#home.dz-view-ready > [hidden]{display:none!important}
+body.dz-one-view main#home.dz-view-ready > section[id][hidden]{display:none!important}
+body.dz-one-view main#home.dz-view-ready > :not(section)[hidden]{display:none!important}
+body.dz-one-view main#home.dz-view-ready > section[id].dz-route-enter:not([hidden]){
+ animation:dzOnlyPageIn .32s cubic-bezier(.2,1,.3,1) both!important
+}
+@keyframes dzOnlyPageIn{from{opacity:.2;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){
+ body.dz-one-view main#home.dz-view-ready > section[id].dz-route-enter:not([hidden]){animation:none!important}
+}
