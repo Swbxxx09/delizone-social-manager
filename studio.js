@@ -205,7 +205,7 @@ if(result){
 refresh();
 
 const mobile=document.createElement('nav');mobile.className='dz-mobile-bottom';mobile.setAttribute('aria-label','Navegación rápida');
-const navItems=[['#home','⌂','Inicio'],['#compose','＋','Crear'],['#library','▤','Borradores'],['#calendar','▦','Calendario'],['#connections','⚙','Conectar']];
+const navItems=[['#home','⌂','Inicio'],['#compose','＋','Crear'],['#analytics','▥','Estadísticas'],['#calendar','▦','Calendario'],['#connections','⚙','Conectar']];
 for(const [target,icon,title] of navItems){
  const a=el('a','');
  a.href=target;a.append(el('b','',icon),el('span','',title));
@@ -272,7 +272,7 @@ updateDestinations();
 
 
 /* Vista por categoría: navegación tipo app, sin secciones apiladas. */
-const views=['home','compose','library','channels','calendar','assets','templates','connections'];
+const views=['home','compose','library','channels','calendar','assets','templates','analytics','facebook','instagram','tiktok','whatsapp','connections'];
 const appMain=document.querySelector('main#home');
 const topElements=appMain?[
   appMain.querySelector(':scope > .eyebrow'),
