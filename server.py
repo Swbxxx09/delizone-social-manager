@@ -43,6 +43,7 @@ from datetime import datetime
 SOCIAL_CONFIG={"meta":{},"tiktok":{},"whatsapp":{}}
 SOCIAL_ACCOUNTS={"meta":[],"tiktok":[],"whatsapp":[]}
 OAUTH_STATES={}
+ANALYTICS_CACHE={"expires":0,"payload":None}
 SOCIAL_LOCK=threading.RLock()
 LOGIN_ATTEMPTS={}
 LOGIN_LOCK=threading.Lock()
@@ -148,6 +149,46 @@ class Handler(BaseHTTPRequestHandler):
   if path=="/logout":
    SESSIONS.pop(self.token(),None)
    return self.redirect("/",cookie="dz=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0")
+  if path=="/api/social/analytics":
+   if not self.authenticated():return self.reject()
+   now=time.time()
+   with SOCIAL_LOCK:
+    if ANALYTICS_CACHE["expires"]>now and ANALYTICS_CACHE["payload"] is not None:
+     return self.send_json(ANALYTICS_CACHE["payload"])
+    accounts={k:[a.copy() for a in SOCIAL_ACCOUNTS[k]] for k in PROVIDERS}
+   platforms={k:{"connected":False,"accountName":None,"followers":None,"posts":[],"reason":"not_connected","updatedAt":None} for k in ("facebook","instagram","tiktok","whatsapp")}
+   fb=[a for a in accounts["meta"] if a.get("platform")=="facebook"]
+   if fb:
+    page=fb[0];data=platforms["facebook"]
+    data["connected"]=True;data["accountName"]=page.get("name");data["reason"]="permission_required"
+    page_id=str(page.get("id","")).removeprefix("page:");token=page.get("token")
+    if page_id.isdigit() and token:
+     try:
+      url="https://graph.facebook.com/"+META_VERSION+"/"+page_id+"?"+urllib.parse.urlencode({"fields":"id,name,followers_count,fan_count","access_token":token})
+      result=request_json(url)
+      count=result.get("followers_count")
+      if isinstance(count,int) and count>=0:data["followers"]=count
+      data["accountName"]=result.get("name") or data["accountName"]
+      data["updatedAt"]=int(now)
+      data["reason"]=None if data["followers"] is not None else "metric_unavailable"
+     except Exception:pass
+     try:
+      url="https://graph.facebook.com/"+META_VERSION+"/"+page_id+"/posts?"+urllib.parse.urlencode({"fields":"id,message,created_time,permalink_url","limit":8,"access_token":token})
+      result=request_json(url)
+      for p in result.get("data",[])[:8]:
+       u=p.get("permalink_url")
+       if isinstance(u,str) and u.startswith(("https://www.facebook.com/","https://facebook.com/")):
+        data["posts"].append({"message":str(p.get("message") or "Publicación sin texto")[:320],"createdAt":p.get("created_time"),"url":u})
+     except Exception:pass
+   for account in accounts["meta"]:
+    if account.get("platform")=="instagram":platforms["instagram"].update({"connected":True,"accountName":account.get("name"),"reason":"additional_permissions_required"})
+   if accounts["tiktok"]:platforms["tiktok"].update({"connected":True,"accountName":accounts["tiktok"][0].get("name"),"reason":"additional_permissions_required"})
+   if accounts["whatsapp"]:platforms["whatsapp"].update({"connected":True,"accountName":accounts["whatsapp"][0].get("name"),"reason":"no_followers_metric"})
+   payload={"platforms":platforms,"asOf":int(now),"historicalCollection":"browser_only"}
+   with SOCIAL_LOCK:
+    ANALYTICS_CACHE["payload"]=payload
+    ANALYTICS_CACHE["expires"]=time.time()+600
+   return self.send_json(payload)
   if path=="/api/connections/status":
    if not self.authenticated():return self.reject()
    with SOCIAL_LOCK:
@@ -221,7 +262,9 @@ class Handler(BaseHTTPRequestHandler):
       "name":info.get("display_name") or "Cuenta TikTok","token":access,"platform":"tiktok",
       "avatar":info.get("avatar_url"),
       "expiresAt":int(time.time()+int(result.get("expires_in",0)))}]
-    with SOCIAL_LOCK:SOCIAL_ACCOUNTS[provider]=accounts
+    with SOCIAL_LOCK:
+     SOCIAL_ACCOUNTS[provider]=accounts
+     ANALYTICS_CACHE["expires"]=0
     return self.redirect("/?connection=ok#connections")
    except Exception as exc:
     # Only a fixed diagnostic code goes to the browser; never disclose tokens,
@@ -296,6 +339,7 @@ class Handler(BaseHTTPRequestHandler):
    with SOCIAL_LOCK:
     SOCIAL_ACCOUNTS[provider]=[]
     SOCIAL_CONFIG[provider]={}
+    ANALYTICS_CACHE["expires"]=0
    return self.send_json({"ok":True})
   return self.send("No encontrado",404)
 
