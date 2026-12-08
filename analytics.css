@@ -1,0 +1,70 @@
+
+/* Deli Zone: individual network dashboards, verified metrics and daily histories */
+aside .dz-nav-subheading{padding:16px 11px 5px;color:#bc9d69;font-size:9px;letter-spacing:1.4px;font-weight:900}
+.dz-social-analytics{isolation:isolate;position:relative;overflow:visible!important;border:1px solid #3a414c!important;background:linear-gradient(150deg,#1b2028,#171c24)!important;padding:clamp(18px,2.5vw,29px)!important}
+.dz-social-analytics:before{content:'';position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,#ff8a32,#ffc65f,transparent);border-radius:12px}
+.dz-analytics-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:13px;margin-bottom:20px}
+.dz-analytics-top>div{min-width:0;flex:1}
+.dz-analytics-top h2{font:800 clamp(24px,3vw,34px) 'Bricolage Grotesque',sans-serif!important;letter-spacing:-1px;margin:8px 0!important}
+.dz-analytics-top p{margin:0!important;color:#aeb9c7!important;font-size:12px!important;line-height:1.6}
+.dz-analytics-top button{white-space:nowrap;font-size:11px!important}
+.dz-analytics-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:18px 0 22px}
+.dz-analytics-tile{display:flex;align-items:center;gap:12px;text-decoration:none!important;background:#242b35;border:1px solid #414d5b;border-radius:15px;padding:18px 15px;min-height:91px;transition:transform .25s,background .25s,box-shadow .25s,border-color .25s}
+.dz-analytics-tile:hover{transform:translateY(-4px);border-color:#b98743;box-shadow:0 12px 27px #0004;background:#292f3a}
+.dz-analytics-icon{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:14px;color:#fff;background:#493326;font-size:27px;font-weight:900}
+.dz-facebook .dz-analytics-icon,.dz-platform-facebook .dz-analytics-icon{background:#1f59aa}
+.dz-instagram .dz-analytics-icon,.dz-platform-instagram .dz-analytics-icon{background:linear-gradient(140deg,#7935bb,#cb3d88,#ff924a)}
+.dz-tiktok .dz-analytics-icon,.dz-platform-tiktok .dz-analytics-icon{background:#0d1116;text-shadow:-2px 1px #37d2cf,2px -1px #f6537b}
+.dz-whatsapp .dz-analytics-icon,.dz-platform-whatsapp .dz-analytics-icon{background:#218353}
+.dz-analytics-tile>span:nth-child(2){display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.dz-analytics-tile strong{font-size:15px;color:#fff;line-height:1.2}
+.dz-analytics-tile small{color:#abb7c5;font-size:10px;line-height:1.5}
+.dz-tile-arrow{font-size:21px;color:#ffc776}
+.dz-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.dz-analytics-panel{min-width:0;border:1px solid #394450;border-radius:15px;background:#222933;padding:21px;margin-bottom:16px}
+.dz-analytics-panel h3{font:800 17px 'Bricolage Grotesque',sans-serif;margin:0 0 7px;color:#f5f3ed}
+.dz-analytics-panel p{margin:0 0 11px;color:#aab7c7!important;font-size:11px!important;line-height:1.6}
+.dz-analytics-panel>small,.dz-analytics-panel>span{display:block;font-size:10px;color:#b5bfca;line-height:1.6}
+.dz-overview-number{font:800 44px 'Bricolage Grotesque',sans-serif;display:block;color:#ffce7b;margin:18px 0 4px;letter-spacing:-1.7px}
+.dz-history-coverage{padding:13px 14px;border:1px solid #534531;background:#312c26;border-radius:10px;color:#f7d295;font-size:12px;margin:14px 0}
+.dz-platform-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.dz-platform-tabs a{text-decoration:none;color:#b9c4d0;font-size:11px;font-weight:800;padding:10px 15px;background:#252c35;border:1px solid #3d4855;border-radius:22px;transition:transform .2s,background .2s}
+.dz-platform-tabs a:hover{transform:translateY(-2px);color:#ffcf82}
+.dz-platform-tabs a.active{color:#ffd07e;background:#5b4025;border-color:#a8783d}
+.dz-heading-platform{color:#ffc66c}
+.dz-account-banner{display:flex;align-items:center;gap:14px;padding:17px;margin:0 0 17px;background:linear-gradient(100deg,#292f39,#202730);border:1px solid #444e5c;border-radius:15px}
+.dz-account-banner .dz-analytics-icon{width:49px;height:49px}
+.dz-account-banner>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.dz-account-banner strong{font-size:14px;color:#fff;overflow-wrap:anywhere}
+.dz-account-banner small{font-size:10px;color:#aebac7}
+.dz-account-banner>a{text-decoration:none;white-space:nowrap;font-size:11px;font-weight:700;padding:9px 11px;border-radius:9px;background:#403629;color:#ffd189}
+.dz-platform-connected .dz-account-banner{border-color:#4b6b57;background:linear-gradient(100deg,#27382e,#202730)}
+.dz-platform-connected .dz-platform-connection{color:#a8e0bd!important}
+.dz-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.dz-stat{min-width:0;padding:19px 15px;background:#252c36;border:1px solid #3c4854;border-radius:15px;display:flex;flex-direction:column;gap:9px;transition:transform .25s,border-color .25s;animation:dzSocialArrive .4s both}
+.dz-stat:nth-child(2){animation-delay:.08s}.dz-stat:nth-child(3){animation-delay:.16s}
+.dz-stat:hover{transform:translateY(-3px);border-color:#98744b}
+.dz-stat small{font-size:11px;color:#b6c0cb;line-height:1.4}
+.dz-stat strong{font:800 clamp(23px,3.4vw,38px) 'Bricolage Grotesque',sans-serif;color:#ffcd75;overflow-wrap:anywhere;line-height:1.2}
+.dz-stat .dz-growth-positive{color:#80e3ac}
+.dz-stat>span{font-size:10px;color:#a7b4c3;line-height:1.6}
+.dz-chart-heading{display:flex;align-items:start;justify-content:space-between;gap:10px}
+.dz-chart-heading>div{flex:1}
+.dz-chart-period{font-size:9px;color:#ffd191;background:#473727;padding:8px;border-radius:18px;white-space:nowrap}
+.dz-chart-wrap{position:relative;min-height:235px;display:flex;align-items:center;justify-content:center;background:#171d25;border:1px solid #303b46;border-radius:12px;margin:16px 0;overflow:hidden}
+.dz-followers-chart{width:100%;height:auto;max-height:270px}
+.dz-chart-empty{font-size:12px!important;text-align:center;max-width:330px;padding:20px;margin:0!important}
+.dz-analytics-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.dz-analytics-section-title h3{margin:0}
+.dz-content-source{font-size:10px;color:#cdb28a}
+.dz-recent-posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.dz-no-posts{grid-column:1/-1;background:#1a212b;border:1px dashed #515964;border-radius:12px;padding:22px;text-align:center;margin:0!important}
+.dz-feed-item{border:1px solid #404a56!important;background:#1a222b!important;border-radius:12px;padding:15px!important;margin:0!important;white-space:normal;min-width:0;animation:dzSocialArrive .3s both}
+.dz-feed-item p{white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere;max-height:130px;overflow:auto}
+.dz-feed-item small{color:#ffcd82!important}
+.dz-feed-item a{font-size:11px;font-weight:800;text-decoration:none}
+@keyframes dzSocialArrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1050px){.dz-stat-grid{gap:8px}.dz-stat{padding:14px 10px}.dz-recent-posts{grid-template-columns:1fr}}
+@media(max-width:760px){aside .dz-nav-subheading{display:block!important;font-size:9px}.dz-social-analytics{padding:16px!important}.dz-analytics-top h2{font-size:25px!important}.dz-analytics-cards{gap:9px}.dz-analytics-tile{padding:11px 9px;min-height:80px;gap:9px}.dz-analytics-icon{width:34px;height:34px;border-radius:10px;font-size:20px}.dz-analytics-tile strong{font-size:12px}.dz-analytics-tile small{font-size:9px}.dz-tile-arrow{font-size:14px}.dz-overview-grid{grid-template-columns:1fr}.dz-stat{min-height:112px}.dz-stat small{font-size:9px}.dz-stat strong{font-size:24px}.dz-stat>span{font-size:9px}.dz-account-banner{gap:9px;padding:12px}.dz-account-banner>a{font-size:10px;padding:8px}.dz-platform-tabs a{padding:9px 10px;font-size:10px}.dz-chart-wrap{min-height:180px}.dz-analytics-panel{padding:16px}}
+@media(max-width:390px){.dz-analytics-cards{grid-template-columns:1fr}.dz-stat-grid{grid-template-columns:1fr}.dz-stat{min-height:80px;padding:13px}.dz-stat strong{font-size:28px}.dz-account-banner{flex-wrap:wrap}.dz-account-banner>a{margin-left:auto}}
+@media(prefers-reduced-motion:reduce){.dz-social-analytics *, .dz-social-analytics *:after,.dz-social-analytics *:before{transition:none!important;animation:none!important}}
