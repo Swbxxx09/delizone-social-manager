@@ -175,4 +175,47 @@ if(header){
  });
  header.append(open);
 }
+
+/* Destinos de publicación: las casillas marcadas se registran con el borrador.
+   No implica publicar automáticamente ni concede autorizaciones de redes. */
+const channelInputs=[...document.querySelectorAll('#channels .net input[type="checkbox"]')];
+const channelKey='deli-zone-selected-channels-v1';
+const channelNames={'Facebook Fan Page':'Facebook','Instagram':'Instagram','TikTok':'TikTok','WhatsApp Business':'WhatsApp (manual)'};
+try{
+ const saved=JSON.parse(localStorage.getItem(channelKey)||'null');
+ if(Array.isArray(saved)&&saved.every(x=>typeof x==='string'))channelInputs.forEach(input=>{input.checked=saved.includes(input.value)});
+}catch{}
+function updateDestinations(){
+ const selected=channelInputs.filter(input=>input.checked);
+ const excluded=channelInputs.filter(input=>!input.checked);
+ const count=document.getElementById('dzChannelsCount');
+ if(count)count.textContent=String(selected.length);
+ document.querySelectorAll('.dz-network-option').forEach(label=>{
+  const input=label.querySelector('input');
+  const state=label.querySelector('.dz-network-state');
+  if(!input||!state)return;
+  label.classList.toggle('dz-network-off',!input.checked);
+  state.textContent=input.checked?'✓ Incluida':'— Excluida';
+  label.setAttribute('data-selected',String(input.checked));
+ });
+ const headline=document.getElementById('dzChannelSummary');
+ const detail=document.getElementById('dzChannelSummaryText');
+ const chips=document.getElementById('dzSelectedChips');
+ if(headline)headline.textContent=selected.length?selected.length+' destino'+(selected.length===1?' seleccionado':'s seleccionados'):'No has seleccionado ninguna red';
+ if(detail)detail.textContent=selected.length
+   ?'Se preparará el borrador para: '+selected.map(x=>channelNames[x.value]||x.value).join(', ')+'. '+(excluded.length?'No se incluirá en: '+excluded.map(x=>channelNames[x.value]||x.value).join(', ')+'.':'')
+   :'Selecciona una red para guardar una publicación con destino. Las redes desmarcadas quedan excluidas.';
+ if(chips){
+  chips.replaceChildren();
+  selected.forEach(input=>{
+   const chip=document.createElement('span');
+   chip.textContent='✓ '+(channelNames[input.value]||input.value);
+   chips.append(chip);
+  });
+ }
+ try{localStorage.setItem(channelKey,JSON.stringify(selected.map(input=>input.value)))}catch{}
+}
+channelInputs.forEach(input=>input.addEventListener('change',updateDestinations));
+updateDestinations();
+
 })();
