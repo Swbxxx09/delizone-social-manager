@@ -175,6 +175,21 @@ $('dzFinImport').addEventListener('change',async event=>{
  }catch{message('No es una copia de seguridad válida de Deli Zone.',true)}
 });
 transactions=read();
+// One-time cleanup requested by the owner: previous income entries were tests.
+// Preserve expense entries and do not delete any new income entered after cleanup.
+const incomeResetKey='dz-finance-test-income-cleared-2026-12-08-v1';
+try{
+ if(localStorage.getItem(incomeResetKey)!=='done'){
+  const count=transactions.filter(item=>item.kind==='income').length;
+  const remaining=transactions.filter(item=>item.kind!=='income');
+  if(count===0||write(remaining)){
+   localStorage.setItem(incomeResetKey,'done');
+   if(count>0)message('Se eliminaron '+count+' ingresos de prueba. Los gastos se conservaron.');
+  }
+ }
+}catch{
+ message('No fue posible limpiar los ingresos de prueba. Revisa el almacenamiento de este navegador.',true);
+}
 selectedMonday=weekStart(new Date());
 $('dzFinDate').value=dateISO(new Date());
 categoryOptions();
