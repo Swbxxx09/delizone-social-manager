@@ -51,6 +51,22 @@ function updateMediaStats(){
 const trigger=(msg)=>{status.textContent=msg};
 for(const control of [title,caption,format,cta,alt]){control.addEventListener('input',updatePreview);control.addEventListener('change',updatePreview)}
 format.addEventListener('change',updateFormat);
+document.querySelectorAll('[data-dz-format]').forEach(button=>{
+ const setFormat=()=>{
+  format.value=button.dataset.dzFormat||'Publicación';
+  format.dispatchEvent(new Event('change',{bubbles:true}));
+  location.hash='compose';
+ };
+ button.addEventListener('click',setFormat);
+});
+function syncTabs(){
+ document.querySelectorAll('[data-dz-format]').forEach(button=>{
+  const selected=button.dataset.dzFormat===format.value;
+  button.setAttribute('aria-pressed',String(selected));
+ });
+}
+format.addEventListener('change',syncTabs);
+
 byId('media').addEventListener('change',updateMediaStats);
 byId('dzSmartTitle').addEventListener('click',()=>{
  const first=caption.value.split(/[.!?\n]/)[0].trim();
@@ -135,5 +151,5 @@ new MutationObserver(()=>{
 originalTemplateButtons.querySelectorAll('button').forEach(btn=>{
  btn.addEventListener('click',()=>{title.value=btn.textContent||'';updatePreview()});
 });
-updateFormat();updateMediaStats();render();
+updateFormat();syncTabs();updateMediaStats();render();
 })();
