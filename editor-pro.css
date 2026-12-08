@@ -133,3 +133,54 @@
 @media(max-width:760px){.dz-publish-actions{gap:8px!important}.dz-publish-actions #save{grid-column:auto!important}.dz-publish-actions button{font-size:11px!important;padding:10px 7px!important}.dz-publish-destinations{grid-template-columns:1fr}}
 @media(max-width:370px){.dz-publish-actions{grid-template-columns:1fr!important}}
 @media(prefers-reduced-motion:reduce){.dz-publish-panel{animation:none!important}}
+
+
+/* Media-aware recommendations and premium motion */
+.dz-title-ai{display:flex;flex-direction:column;gap:10px;margin-top:16px;padding:16px;background:linear-gradient(135deg,#2f2b29,#222a34);border:1px solid #755333;border-radius:14px;position:relative;overflow:hidden;box-shadow:0 7px 24px #00000018;animation:dzAiEnter .5s ease both}
+.dz-title-ai:before{content:'';position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,#ff9237,#ffd184,transparent)}
+.dz-analyze-button{border:1px solid #cf994d!important;background:linear-gradient(110deg,#59432d,#403328)!important;color:#ffe1a5!important;min-height:48px;padding:12px 13px!important;font-size:11px!important;border-radius:10px!important;margin:0!important;line-height:1.4!important;display:flex;gap:8px;justify-content:center;align-items:center;font-weight:800!important;transition:transform .24s,box-shadow .24s,background .24s!important}
+.dz-analyze-button span{font-size:20px;line-height:1;color:#ffc255;animation:dzAiSparkle 3s ease-in-out infinite}
+.dz-analyze-button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 27px #ffb54830!important;background:linear-gradient(110deg,#705136,#543d2a)!important}
+.dz-analyze-button:disabled{opacity:.65;cursor:wait}
+.dz-analyze-button.dz-ai-busy{background:linear-gradient(110deg,#55402c,#44372c,#55402c)!important;background-size:260% 100%!important;animation:dzAiBusy 2s ease infinite}
+.dz-ai-status{font-size:10px!important;line-height:1.65!important;color:#d4bfa2!important;margin:0!important}
+.dz-ai-disclaimer{color:#a9b3bd!important;font-size:9px!important;line-height:1.6}
+.dz-ai-suggestions[hidden]{display:none!important}
+.dz-ai-suggestions{animation:dzAiEnter .36s cubic-bezier(.16,1,.3,1) both}
+.dz-ai-result-header{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.dz-ai-result-header strong{font:800 13px 'Bricolage Grotesque',sans-serif;color:#ffcf78}
+.dz-ai-result-header small{color:#b7c0cc!important;font-size:10px;line-height:1.55}
+.dz-ai-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.dz-ai-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin:0!important;padding:11px 13px!important;border-radius:10px!important;background:#202630!important;color:#f7ede0!important;border:1px solid #55505a!important;box-shadow:none!important;text-align:left;font-size:11px!important;line-height:1.5!important;transition:transform .22s,border-color .22s,background .22s!important}
+.dz-ai-option>span:first-child{overflow-wrap:anywhere;flex:1}
+.dz-ai-option>span:last-child{color:#ffc36b;font-size:19px;font-weight:700}
+.dz-ai-option:hover,.dz-ai-option:focus-visible{transform:translateX(4px)!important;border-color:#ebb261!important;background:#33302f!important}
+.dz-ai-option.dz-ai-applied{background:#274132!important;border-color:#72bd90!important;color:#bdf3cb!important}
+.dz-ai-option.dz-ai-applied>span:last-child{color:#87eeb7}
+@keyframes dzAiEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dzAiSparkle{0%,100%{transform:rotate(-9deg) scale(.9)}50%{transform:rotate(10deg) scale(1.18)}}
+@keyframes dzAiBusy{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+/* Improved animated, fluid UI: restrict to transform and opacity for mobile efficiency */
+@media(prefers-reduced-motion:no-preference){
+ .dz-preview-canvas{transition:aspect-ratio .5s cubic-bezier(.16,1,.3,1)!important}
+ .dz-preview-phone{transition:transform .42s cubic-bezier(.16,1,.3,1),box-shadow .42s ease!important}
+ .dz-field-block{transition:border-color .22s ease,box-shadow .22s ease,transform .24s ease}
+ .dz-field-block:hover{transform:translateY(-2px)}
+ .dz-format-strip button{transition:transform .24s cubic-bezier(.16,1,.3,1),background .24s ease,border-color .24s ease!important}
+ .dz-editor-actions button{transition:transform .22s cubic-bezier(.16,1,.3,1),box-shadow .22s ease,filter .22s ease!important}
+ .dz-draft-row{transition:transform .28s cubic-bezier(.16,1,.3,1),border-color .2s ease!important}
+ #dzAiSuggestions:not([hidden]) .dz-ai-option{animation:dzAiEnter .35s cubic-bezier(.16,1,.3,1) both}
+ #dzAiSuggestions .dz-ai-option:nth-child(2){animation-delay:55ms}
+ #dzAiSuggestions .dz-ai-option:nth-child(3){animation-delay:110ms}
+ #dzAiSuggestions .dz-ai-option:nth-child(4){animation-delay:165ms}
+}
+@media(max-width:760px){
+ .dz-title-ai{padding:13px;gap:9px}
+ .dz-analyze-button{font-size:11px!important;min-height:48px}
+ .dz-ai-option{font-size:11px!important;min-height:51px!important;padding:12px 10px!important}
+}
+@media(max-width:400px){
+ .dz-title-ai{padding:11px}
+ .dz-ai-option{min-height:54px!important}
+}
+@media(prefers-reduced-motion:reduce){.dz-title-ai,.dz-ai-suggestions,.dz-ai-option,.dz-analyze-button span{animation:none!important;transition:none!important}}
