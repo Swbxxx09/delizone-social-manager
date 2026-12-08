@@ -90,22 +90,70 @@ byId('dzClearCompose').addEventListener('click',()=>{
  title.value='';caption.value='';alt.value='';cta.value='';
  byId('date').value='';updateFormat();trigger('Campos de texto limpiados. El archivo seleccionado se conserva.');
 });
-const originalSave=save.onclick;
+function selectedNetworks(){
+ return [...document.querySelectorAll('#channels .net input:checked')].map(x=>x.value);
+}
+function validateContent(){
+ const networks=selectedNetworks();
+ if(!networks.length){trigger('Selecciona una o más redes en la categoría Redes sociales.');return false}
+ if(!caption.value.trim()&&!byId('media').files?.length&&!title.value.trim()){
+  trigger('Agrega una descripción, un título o una foto o video.');return false
+ }
+ if(info().title&&title.value.length>info().max){
+  trigger('El título supera el límite recomendado.');return false
+ }
+ return true;
+}
+function collectDraft(){
+ return {title:info().title?title.value.trim():'',caption:caption.value.trim(),networks:selectedNetworks(),
+ format:format.value,date:byId('date').value,file:byId('media').files?.[0]?.name||'',
+ cta:cta.value,alt:alt.value.trim(),createdAt:new Date().toISOString(),
+ state:'planned',published:false};
+}
 save.onclick=()=>{
- const config=info();
- const networks=[...document.querySelectorAll('.net input:checked')].map(x=>x.value);
- const hasMedia=Boolean(byId('media').files?.length);
- if(!networks.length){trigger('Selecciona al menos una red de destino.');return}
- if(!caption.value.trim()&&!hasMedia&&!title.value.trim()){trigger('Agrega una descripción, título o archivo.');return}
- if(config.title&&title.value.length>config.max){trigger('El título supera el límite recomendado.');return}
- // Existing app's draft storage and calendar functions continue to be used.
- const newDraft={title:config.title?title.value.trim():'',caption:caption.value.trim(),networks,
-  format:format.value,date:byId('date').value,file:byId('media').files?.[0]?.name||'',
-  cta:cta.value,alt:alt.value.trim(),createdAt:new Date().toISOString()};
- drafts.unshift(newDraft);
- trigger(persist()?'Borrador con título, descripción y formato guardado en este navegador. No se ha publicado.':'Borrador temporal: no se pudo guardar en el navegador.');
+ if(!validateContent())return;
+ const plannedDate=byId('date').value;
+ if(!plannedDate){trigger('Para planear la publicación, primero selecciona fecha y hora.');byId('date').focus();return}
+ const parsed=new Date(plannedDate);
+ if(!Number.isFinite(parsed.getTime())||parsed.getTime()<=Date.now()){
+  trigger('Selecciona una fecha y hora futuras para planear la publicación.');byId('date').focus();return
+ }
+ drafts.unshift(collectDraft());
+ trigger(persist()?'Publicación planeada y guardada en el calendario local. No se publicará automáticamente.':'No se pudo guardar en este navegador; verifica el espacio disponible.');
  render();
 };
+const publishPanel=byId('dzPublishPanel');
+const publishDestinations=byId('dzPublishDestinations');
+const publishSites={
+ 'Facebook Fan Page':{label:'Facebook Fan Page',url:'https://www.facebook.com/'},
+ 'Instagram':{label:'Instagram',url:'https://www.instagram.com/'},
+ 'TikTok':{label:'TikTok',url:'https://www.tiktok.com/upload'},
+ 'WhatsApp Business':{label:'WhatsApp Business (manual)',url:'https://web.whatsapp.com/'}
+};
+function publicationText(){
+ return [info().title?title.value.trim():'',caption.value.trim()].filter(Boolean).join('\n\n');
+}
+byId('dzPublishNow').addEventListener('click',()=>{
+ if(!validateContent())return;
+ publishDestinations.replaceChildren();
+ for(const network of selectedNetworks()){
+  const site=publishSites[network];
+  if(!site)continue;
+  const link=document.createElement('a');
+  link.className='dz-publish-destination';
+  link.href=site.url;link.target='_blank';link.rel='noopener noreferrer';
+  link.textContent='↗ Abrir '+site.label;
+  publishDestinations.append(link);
+ }
+ publishPanel.hidden=false;
+ trigger('Selecciona una de las redes mostradas para terminar la publicación manualmente. No se ha enviado nada todavía.');
+ publishPanel.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
+byId('dzClosePublishPanel').addEventListener('click',()=>{publishPanel.hidden=true});
+byId('dzPublishCopy').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(publicationText());trigger('Texto copiado. Pégalo en la red social que abras.')}
+ catch{trigger('No fue posible copiar automáticamente. Utiliza el botón Copiar texto.')}
+});
 const originalRender=render;
 render=()=>{
  originalRender();
