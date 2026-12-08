@@ -12,7 +12,10 @@ function history(){
 }
 function seriesFor(id){
  const items=history()[id]||[];
- return items.filter(p=>p&&/^\d{4}-\d{2}-\d{2}$/.test(p.date)&&Number.isSafeInteger(p.followers)&&p.followers>=0).sort((a,b)=>a.date.localeCompare(b.date)).slice(-selectedDays);
+ const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-selectedDays+1);
+ return items.filter(p=>{if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(p.date)||!Number.isSafeInteger(p.followers)||p.followers<0)return false;
+  const measured=new Date(p.date+'T12:00:00');return Number.isFinite(measured.getTime())&&measured>=start;
+ }).sort((a,b)=>a.date.localeCompare(b.date)).slice(-365);
 }
 function record(id,count){
  if(!Number.isSafeInteger(count)||count<0)return;
