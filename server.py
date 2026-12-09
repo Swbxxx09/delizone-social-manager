@@ -134,7 +134,7 @@ class Handler(BaseHTTPRequestHandler):
   self.end_headers()
  def do_GET(self):
   path=urllib.parse.urlsplit(self.path).path
-  if path in ("/logo.png","/apple-touch-icon.png","/studio.css","/studio.js","/editor-pro.css","/editor-pro.js","/ai-titles.js","/analytics.js","/analytics.css","/finanzas.js","/finanzas-mensual.js","/finanzas.css","/router.js","/operaciones.js","/operaciones.css","/menu-pedidos.js","/pedidos.css","/pedidos-admin.js"):
+  if path in ("/logo.png","/apple-touch-icon.png","/studio.css","/studio.js","/editor-pro.css","/editor-pro.js","/ai-titles.js","/analytics.js","/analytics.css","/finanzas.js","/finanzas-mensual.js","/finanzas.css","/router.js","/operaciones.js","/operaciones.css","/menu-pedidos.js","/pedidos.css","/pedidos-admin.js","/pedidos-vivo.css","/menu-fotos-admin.js"):
    asset=ROOT/path[1:]
    if not asset.is_file():return self.send("No encontrado",404)
    typ="image/png" if path.endswith(".png") else ("text/css; charset=utf-8" if path.endswith(".css") else "text/javascript; charset=utf-8")
@@ -147,6 +147,13 @@ class Handler(BaseHTTPRequestHandler):
    self.end_headers()
    self.wfile.write(data)
    return
+  if path=="/api/menu-photos":
+   return self.send_json({"photos":pedidos_backend.photo_ids()})
+  if path.startswith("/menu-photo/"):
+   try:
+    photo,mime=pedidos_backend.get_product_photo(path.rsplit("/",1)[-1])
+    return self.send(photo,content_type=mime)
+   except Exception:return self.send("No disponible",404)
   if path=="/api/order-availability":
    return self.send_json(pedidos_backend.availability())
   if path.startswith("/api/orders/receipt/"):
@@ -325,9 +332,18 @@ class Handler(BaseHTTPRequestHandler):
    with LOGIN_LOCK:LOGIN_ATTEMPTS.setdefault(ip,[]).append(time.time())
    time.sleep(1)
    return self.send(LOGIN.replace("MESSAGE","Usuario o contraseña incorrectos."),401)
+  if path=="/api/menu-photos/upload":
+   if not self.authenticated():return self.reject()
+   if not self.api_request():return self.send_json({"error":"Solicitud inválida."},403)
+   try:
+    data=self.read_json(2000000)
+    return self.send_json(pedidos_backend.store_product_photo(data.get("product"),data.get("photo")))
+   except ValueError as e:return self.send_json({"error":str(e)},400)
+   except RuntimeError:return self.send_json({"error":"Falta almacenamiento permanente para guardar fotos."},503)
+   except Exception:return self.send_json({"error":"No se pudo guardar la foto."},503)
   if path=="/api/orders":
    if not self.api_request():return self.send_json({"error":"Solicitud inválida."},403)
-   try:return self.send_json(pedidos_backend.submit(self.read_json(32768),self.client_address[0]),201)
+   try:return self.send_json(pedidos_backend.submit(self.read_json(3000000),self.client_address[0]),201)
    except ValueError as e:return self.send_json({"error":str(e)},400)
    except Exception:return self.send_json({"error":"No se pudo recibir el pedido."},503)
   if path=="/api/orders/status":
