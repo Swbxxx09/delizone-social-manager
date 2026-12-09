@@ -1,7 +1,7 @@
 """Deli Zone order service. Orders require an explicitly configured persistent SQLite path.
 Render free web-service filesystems are ephemeral, so the public checkout stays disabled
 until a persistent store is configured by the owner. Never use in-memory orders."""
-import os,sqlite3,threading,json,time,re,secrets
+import os,sqlite3,threading,json,time,re,secrets,base64
 from pathlib import Path
 from datetime import datetime,timezone
 from urllib.parse import urlsplit
@@ -47,9 +47,14 @@ def enabled():
  # setting, and explicit merchant opt-in. Do not receive customer PII otherwise.
  path=db_path()
  return bool(path and os.environ.get("DZ_ORDER_PERSISTENT")=="1" and os.environ.get("DZ_ORDERS_ENABLED")=="1" and path.parent.is_dir())
+def nequi_number():
+ number=os.environ.get("DZ_NEQUI_NUMBER","").strip().replace(" ","")
+ return number if re.fullmatch(r"3[0-9]{9}",number) else None
 def availability():
- if enabled():return {"accepting":True,"message":"Pedidos disponibles; sujetos a confirmación."}
- return {"accepting":False,"message":"Próximamente: los pedidos en línea aún no están habilitados. Deli Zone está configurando el almacenamiento seguro para recibir domicilios."}
+ ready=enabled()
+ return {"accepting":ready,"nequiNumber":nequi_number() if ready else None,
+ "deliveryFee":2000,"pickupAvailable":True,
+ "message":"Pedidos disponibles; sujetos a confirmación del negocio." if ready else "Los pedidos online aún no están disponibles. Falta configurar almacenamiento permanente y habilitar la recepción."}
 def conn():
  if not enabled():raise ValueError("Recepción de pedidos no configurada.")
  path=db_path()
@@ -69,8 +74,16 @@ def conn():
  instructions TEXT,
  items_json TEXT NOT NULL,
  subtotal INTEGER NOT NULL,
- status TEXT NOT NULL DEFAULT 'pending'
+ status TEXT NOT NULL DEFAULT 'pending',
+ service TEXT NOT NULL DEFAULT 'delivery',
+ delivery_fee INTEGER NOT NULL DEFAULT 0,
+ total INTEGER NOT NULL DEFAULT 0,
+ receipt BLOB,
+ receipt_type TEXT
  )""")
+ existing={r[1] for r in database.execute("PRAGMA table_info(orders)").fetchall()}
+ for field,kind in (("service","TEXT NOT NULL DEFAULT 'delivery'"),("delivery_fee","INTEGER NOT NULL DEFAULT 0"),("total","INTEGER NOT NULL DEFAULT 0"),("receipt","BLOB"),("receipt_type","TEXT")):
+  if field not in existing:database.execute("ALTER TABLE orders ADD COLUMN "+field+" "+kind)
  database.commit()
  return database
 def validtext(value,maxlen,required=False):
@@ -94,12 +107,30 @@ def submit(payload,ip):
  customer=validtext(payload.get("customer"),90,True)
  phone=validtext(payload.get("phone"),20,True)
  if not re.fullmatch(r"\+?[0-9 ()-]{7,20}",phone):raise ValueError("Ingresa un celular válido.")
- address=validtext(payload.get("address"),220,True)
+ service=payload.get("service")
+ if service not in ("delivery","pickup"):raise ValueError("Elige domicilio o recoger en el local.")
+ address=validtext(payload.get("address",""),220,service=="delivery")
  neighborhood=validtext(payload.get("neighborhood",""),90)
  reference=validtext(payload.get("reference",""),220)
  instructions=validtext(payload.get("instructions",""),500)
  payment=payload.get("payment")
  if payment not in ("Efectivo","Transferencia"):raise ValueError("Forma de pago inválida.")
+ receipt=None;receipt_type=None
+ if payment=="Transferencia":
+  if not nequi_number():raise ValueError("La transferencia Nequi todavía no está configurada.")
+  raw_receipt=payload.get("receipt")
+  if not isinstance(raw_receipt,str) or not raw_receipt:raise ValueError("Adjunta una foto del comprobante de Nequi.")
+  matched=re.fullmatch(r"data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)",raw_receipt)
+  if not matched:raise ValueError("Adjunta una imagen JPG, PNG o WebP.")
+  if len(matched.group(2))>2800000:raise ValueError("La imagen supera 2 MB.")
+  try:receipt=base64.b64decode(matched.group(2),validate=True)
+  except Exception:raise ValueError("Comprobante inválido.")
+  receipt_type="image/"+matched.group(1)
+  if len(receipt)>2000000 or len(receipt)<100:raise ValueError("Adjunta una imagen válida de máximo 2 MB.")
+  if receipt_type=="image/png" and not receipt.startswith(b"\x89PNG\r\n\x1a\n"):raise ValueError("Archivo PNG inválido.")
+  if receipt_type=="image/jpeg" and not receipt.startswith(b"\xff\xd8\xff"):raise ValueError("Archivo JPG inválido.")
+  if receipt_type=="image/webp" and not (receipt[:4]==b"RIFF" and receipt[8:12]==b"WEBP"):raise ValueError("Archivo WebP inválido.")
+ elif payload.get("receipt"):raise ValueError("El comprobante es solo para transferencias.")
  raw=payload.get("items")
  if not isinstance(raw,list) or not 1<=len(raw)<=40:raise ValueError("Selecciona los productos.")
  items=[];subtotal=0;units=0
@@ -114,24 +145,26 @@ def submit(payload,ip):
   subtotal+=price*q
   items.append({"id":i["id"],"name":name,"qty":q,"price":price,"notes":notes})
  if not 0<subtotal<10000000:raise ValueError("Subtotal fuera de rango.")
+ fee=2000 if service=="delivery" else 0
+ total=subtotal+fee
  limit(ip)
  with DB_LOCK:
   db=conn()
   try:
    created=datetime.now(timezone.utc).isoformat()
    uid=secrets.token_hex(12)
-   cur=db.execute("INSERT INTO orders(uid,created,customer,phone,address,neighborhood,reference,payment,instructions,items_json,subtotal,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,'pending')",
-    (uid,created,customer,phone,address,neighborhood,reference,payment,instructions,json.dumps(items,ensure_ascii=False),subtotal))
+   cur=db.execute("INSERT INTO orders(uid,created,customer,phone,address,neighborhood,reference,payment,instructions,items_json,subtotal,status,service,delivery_fee,total,receipt,receipt_type) VALUES(?,?,?,?,?,?,?,?,?,?,?,'pending',?,?,?,?,?)",
+    (uid,created,customer,phone,address,neighborhood,reference,payment,instructions,json.dumps(items,ensure_ascii=False),subtotal,service,fee,total,receipt,receipt_type))
    db.commit()
-   return {"number":cur.lastrowid,"subtotal":subtotal}
+   return {"number":cur.lastrowid,"subtotal":subtotal,"deliveryFee":fee,"total":total}
   finally:db.close()
 def get_orders():
  if not enabled():return []
  with DB_LOCK:
   db=conn()
   try:
-   rows=db.execute("SELECT * FROM orders ORDER BY id DESC LIMIT 250").fetchall()
-   return [{**dict(row),"items":json.loads(row["items_json"])} for row in rows]
+   rows=db.execute("SELECT id,uid,created,customer,phone,address,neighborhood,reference,payment,instructions,items_json,subtotal,status,service,delivery_fee,total,receipt_type FROM orders ORDER BY id DESC LIMIT 250").fetchall()
+   return [{**dict(row),"items":json.loads(row["items_json"]),"hasReceipt":bool(row["receipt_type"]),"receiptUrl":"/api/orders/receipt/"+str(row["id"]) if row["receipt_type"] else None} for row in rows]
   finally:db.close()
 def update_order(number,status):
  if not enabled():raise RuntimeError("El almacenamiento de pedidos no está configurado.")
@@ -143,4 +176,14 @@ def update_order(number,status):
    db.commit()
    if cur.rowcount!=1:raise ValueError("Pedido no encontrado.")
    return {"ok":True}
+  finally:db.close()
+
+def receipt_for(number):
+ if not enabled() or not isinstance(number,int) or number<1:raise ValueError("Comprobante no disponible.")
+ with DB_LOCK:
+  db=conn()
+  try:
+   result=db.execute("SELECT receipt,receipt_type FROM orders WHERE id=?",(number,)).fetchone()
+   if not result or not result["receipt"] or result["receipt_type"] not in ("image/jpeg","image/png","image/webp"):raise ValueError("Sin comprobante.")
+   return result["receipt"],result["receipt_type"]
   finally:db.close()
