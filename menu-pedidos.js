@@ -30,6 +30,7 @@ const catalog=[
 const $=id=>document.getElementById(id),cop=value=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(value);
 const cart=[];let selectedCategory='Todos',enabled=false,busy=false,nequiNumber=null;const DELIVERY_FEE=2000;
 const categories=['Todos',...new Set(catalog.map(i=>i.category))];
+let availablePhotos=new Set();
 function element(tag,content,cls){const el=document.createElement(tag);if(content!==undefined)el.textContent=content;if(cls)el.className=cls;return el}
 function renderMenu(){
  $('filters').replaceChildren();for(const category of categories){const button=element('button',category,category===selectedCategory?'active':'');button.type='button';button.addEventListener('click',()=>{selectedCategory=category;renderMenu()});$('filters').append(button)}
@@ -37,7 +38,12 @@ function renderMenu(){
   const card=element('article',undefined,'product');card.classList.add('dz-animated-product');
   const art=element('div',undefined,'dz-product-visual');
   const emoji=element('span',item.category==='Hamburguesas'?'🍔':item.category==='Perros calientes'?'🌭':item.category==='Bebidas'?'🥤':item.category==='Salchipapas'?'🍟':'🍽️','dz-product-emoji');
-  art.append(emoji);card.append(art,element('span',item.category,'tag'),element('h3',item.name),element('p',item.ingredients,'desc'));
+  if(availablePhotos.has(item.id)){
+   const picture=element('img',undefined,'dz-product-photo');picture.src='/menu-photo/'+encodeURIComponent(item.id);picture.alt='Foto original de '+item.name;picture.loading='lazy';picture.decoding='async';
+   picture.onerror=()=>{picture.remove();art.append(emoji)};
+   art.append(picture);
+  }else art.append(emoji);
+  card.append(art,element('span',item.category,'tag'),element('h3',item.name),element('p',item.ingredients,'desc'));
   const row=element('div');row.append(element('strong',cop(item.price),'price'));
   const button=element('button','＋ Agregar','add');button.type='button';button.addEventListener('click',()=>{
    const found=cart.find(p=>p.id===item.id);
@@ -75,7 +81,7 @@ async function availability(){
  try{
   const response=await fetch('/api/order-availability',{cache:'no-store'});
   if(!response.ok)throw Error('No se pudo comprobar el servicio');
-  const data=await response.json();enabled=data.accepting===true;nequiNumber=typeof data.nequiNumber==='string'&&/^3\\d{9}$/.test(data.nequiNumber)?data.nequiNumber:null;updatePayment();
+  const data=await response.json();enabled=data.accepting===true;nequiNumber=typeof data.nequiNumber==='string'&&/^3\d{9}$/.test(data.nequiNumber)?data.nequiNumber:null;updatePayment();
   notice(enabled?'Recibimos solicitudes de domicilio. Te confirmaremos disponibilidad y costo de envío antes de preparar tu pedido.':(data.message||'Los pedidos en línea no están habilitados actualmente.'));
  }catch{enabled=false;notice('No se pudo confirmar la conexión con el negocio. Por ahora no podemos recibir pedidos por esta página.')}
  renderCart();
@@ -137,5 +143,22 @@ $('paymentReceipt').addEventListener('change',()=>{
  const url=URL.createObjectURL(file);img.onload=()=>URL.revokeObjectURL(url);img.src=url;img.hidden=false;
 });
 
+async function fetchPhotos(){
+ try{
+  const response=await fetch('/api/menu-photos',{cache:'no-store'});
+  if(!response.ok)return;
+  const result=await response.json();
+  availablePhotos=new Set(Array.isArray(result.photos)?result.photos:[]);
+  renderMenu();
+ }catch{}
+}
+document.querySelector('#products')?.addEventListener('click',event=>{
+ const button=event.target.closest?.('button.add');
+ if(!button)return;
+ const card=button.closest('.product');
+ card?.classList.remove('dz-added');void card?.offsetWidth;card?.classList.add('dz-added');
+ const cartButton=$('cartLink');cartButton?.classList.remove('dz-cart-pop');void cartButton?.offsetWidth;cartButton?.classList.add('dz-cart-pop');
+});
 renderMenu();updateService();updatePayment();availability();
+fetchPhotos();
 })();
