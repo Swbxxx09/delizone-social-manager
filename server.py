@@ -147,6 +147,18 @@ class Handler(BaseHTTPRequestHandler):
    self.end_headers()
    self.wfile.write(data)
    return
+  if path=="/api/order-availability":
+   return self.send_json(pedidos_backend.availability())
+  if path=="/api/orders":
+   if not self.authenticated():return self.reject()
+   try:return self.send_json({"orders":pedidos_backend.get_orders(),"storageReady":pedidos_backend.enabled()})
+   except Exception:return self.send_json({"error":"No fue posible consultar los pedidos."},503)
+  if path=="/admin":
+   if self.authenticated():return self.redirect("/admin/dashboard")
+   return self.send(LOGIN.replace("MESSAGE",""))
+  if path=="/admin/dashboard":
+   if not self.authenticated():return self.redirect("/admin")
+   return self.send((ROOT/"index.html").read_text(encoding="utf-8"))
   if path=="/logout":
    SESSIONS.pop(self.token(),None)
    return self.redirect("/",cookie="dz=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0")
