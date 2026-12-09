@@ -149,6 +149,12 @@ class Handler(BaseHTTPRequestHandler):
    return
   if path=="/api/order-availability":
    return self.send_json(pedidos_backend.availability())
+  if path.startswith("/api/orders/receipt/"):
+   if not self.authenticated():return self.reject()
+   try:
+    photo,mime=pedidos_backend.receipt_for(int(path.rsplit("/",1)[-1]))
+    return self.send(photo,content_type=mime)
+   except Exception:return self.send("No disponible",404)
   if path=="/api/orders":
    if not self.authenticated():return self.reject()
    try:return self.send_json({"orders":pedidos_backend.get_orders(),"storageReady":pedidos_backend.enabled()})
