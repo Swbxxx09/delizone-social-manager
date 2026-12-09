@@ -117,6 +117,7 @@ function renderWeek(){
    row.append(symbol,main,amount,del);container.append(row);
   }
  }
+ window.dispatchEvent(new Event('dz-finance-ledger-updated'));
 }
 function newId(){
  if(globalThis.crypto?.randomUUID)return crypto.randomUUID();
