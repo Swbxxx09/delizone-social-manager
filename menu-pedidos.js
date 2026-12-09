@@ -78,7 +78,7 @@ $('orderForm').addEventListener('submit',async event=>{
  busy=true;renderCart();
  const payload={customer:$('customer').value.trim(),phone:$('phone').value.trim(),address:$('address').value.trim(),neighborhood:$('neighborhood').value.trim(),reference:$('reference').value.trim(),payment:$('payment').value,instructions:$('instructions').value.trim(),website:$('website').value,items:cart.map(x=>({id:x.id,qty:x.qty,notes:x.notes.trim()}))};
  try{
-  const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json','X-DZ-Request':'1'},body:JSON.stringify(payload)});
   const data=await r.json().catch(()=>({}));
   if(!r.ok)throw Error(data.error||'No se pudo registrar el pedido');
   notice('Solicitud #'+data.number+' enviada correctamente. Deli Zone debe confirmar el pedido y el costo de entrega antes de prepararlo.',true);
