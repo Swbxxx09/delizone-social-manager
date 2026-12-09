@@ -1,0 +1,248 @@
+
+/* DELI ZONE · MODO CALMA
+   Un lenguaje visual más tranquilo, con el contenido ordenado y el mismo logo de marca. */
+:root{
+ --dz-bg:#14171b;
+ --dz-card:#20252a;
+ --dz-alt:#292f34;
+ --dz-text:#f6f2e9;
+ --dz-muted:#bec4c8;
+ --dz-line:#3e464b;
+ --dz-amber:#e7b875;
+ --dz-orange:#dba36d;
+ --dz-green:#9bc6ac;
+}
+html{scroll-behavior:smooth}
+body{background:#14171b!important;color:#f6f2e9!important;line-height:1.65!important;letter-spacing:.01em}
+body:before{background:radial-gradient(ellipse at 80% -10%,#8a65341a,transparent 39%),radial-gradient(ellipse at 8% 110%,#6d7c6a0b,transparent 55%)!important}
+body,button,input,select,textarea{font-family:'DM Sans',system-ui,-apple-system,sans-serif!important}
+aside{
+ background:#1a1e23!important;
+ border-right:1px solid #343a3d!important;
+ width:262px!important;
+ padding:26px 18px!important;
+ box-shadow:6px 0 30px #0002!important;
+ gap:0!important;
+ scrollbar-width:thin;
+ scrollbar-color:#4a4b49 transparent
+}
+aside .brand{padding:3px 5px 10px!important}
+aside .brand img{box-shadow:0 2px 17px #d2a0641e!important;animation:none!important}
+aside .brand strong{font-size:21px!important;font-weight:800!important;letter-spacing:0!important}
+aside>small{color:#c5b8a6!important;font-size:11px!important;letter-spacing:.03em!important;padding:0 8px!important;margin:0 0 19px!important;text-transform:none!important}
+aside .dz-sidebar-group-label{
+ font-size:9px!important;
+ font-weight:800!important;
+ color:#c6ab83!important;
+ letter-spacing:.12em!important;
+ margin:19px 8px 8px;
+ padding-top:12px;
+ border-top:1px solid #363a3a;
+}
+aside a{
+ font-size:12px!important;
+ padding:10px 13px!important;
+ color:#c8cdd1!important;
+ min-height:41px!important;
+ margin:2px 0!important;
+ border-radius:11px!important;
+ transform:none!important;
+ line-height:1.4!important;
+}
+aside a:hover{
+ background:#2c3236!important;
+ transform:none!important;
+ color:#f4f1e9!important;
+ box-shadow:none!important
+}
+aside a.active{
+ background:#3a352d!important;
+ color:#f3c687!important;
+ box-shadow:inset 2px 0 0 #d8aa67!important;
+ font-weight:800!important
+}
+aside a[href="/logout"]{margin-top:18px!important;border-top:1px solid #41403c!important}
+.dz-sidebar-details{margin-top:17px;border-top:1px solid #363a3a;padding-top:13px}
+.dz-sidebar-details summary{display:flex;gap:7px;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;padding:12px 13px;border:1px solid #3b4447;background:#252b30;color:#e2d9cd;border-radius:12px;font-size:12px;font-weight:800;transition:border-color .2s,background .2s}
+.dz-sidebar-details summary::-webkit-details-marker{display:none}
+.dz-sidebar-details summary span{transition:transform .2s;font-size:18px;color:#d1b185}
+.dz-sidebar-details[open] summary span{transform:rotate(180deg)}
+.dz-sidebar-details summary:hover{border-color:#8c7654;background:#303338}
+.dz-sidebar-links{border-left:1px solid #60533e;margin:9px 0 0 13px;padding-left:9px}
+.dz-sidebar-links a{font-size:11px!important;min-height:36px!important;padding:8px 10px!important}
+header{
+ margin-left:262px!important;
+ background:#1a1e23f5!important;
+ border-bottom:1px solid #343a3d!important;
+ box-shadow:none!important;
+ min-height:72px!important;
+ padding:15px clamp(18px,3vw,46px)!important
+}
+header b{font-size:18px!important;letter-spacing:.01em!important}
+main{
+ margin-left:262px!important;
+ max-width:1480px!important;
+ padding:clamp(24px,3vw,48px) clamp(20px,3.5vw,58px) 90px!important;
+}
+main>h1{font-size:clamp(30px,3.6vw,39px)!important;letter-spacing:-.025em!important;line-height:1.12!important}
+main>.eyebrow{color:#d0ad7c!important;font-weight:800}
+main>p{font-size:13px!important;color:#c5cace!important;max-width:620px;line-height:1.7!important}
+section{
+ background:#20252a!important;
+ border:1px solid #3b4247!important;
+ border-radius:21px!important;
+ box-shadow:0 5px 25px #0000001c!important;
+ padding:clamp(22px,3vw,34px)!important;
+ margin:25px 0!important
+}
+section h2{font:800 clamp(23px,2.9vw,30px) 'Bricolage Grotesque',sans-serif!important;letter-spacing:-.025em!important;color:#f8f3e9!important;line-height:1.2!important;margin:6px 0 13px!important}
+section h3{line-height:1.35!important;letter-spacing:-.015em!important}
+section p,section small,.metric small{line-height:1.75!important;color:#bec6cd!important}
+.dz-kicker{letter-spacing:.13em!important;color:#d9b17e!important;font-size:10px!important;font-weight:800!important}
+.hero{
+ background:linear-gradient(110deg,#2b2926 0%,#3a3029 62%,#2b2825)!important;
+ border:1px solid #5a4b3d!important;
+ border-radius:22px!important;
+ box-shadow:0 12px 34px #0002!important;
+ min-height:240px!important;
+ padding:clamp(26px,3vw,40px)!important;
+ gap:20px!important;
+}
+.hero:before,.hero:after{display:none!important}
+.hero .hero-logo{animation:none!important;filter:drop-shadow(0 8px 18px #0005)!important;max-width:190px}
+.hero h2{font-size:clamp(32px,3.6vw,47px)!important;line-height:1.11!important;letter-spacing:-.035em!important;max-width:550px}
+.hero p{color:#e0d1bf!important}
+.hero a{
+ color:#f0d0a0!important;
+ background:#ffffff08!important;
+ border:1px solid #ab8357!important;
+ border-radius:12px!important;
+ min-height:43px
+}
+.metrics{gap:15px!important;margin:19px 0 26px!important}
+.metric{
+ background:#252b30!important;
+ border:1px solid #41494f!important;
+ border-radius:16px!important;
+ box-shadow:none!important;
+ padding:19px 22px!important;
+ animation:none!important;
+ transition:border-color .18s!important
+}
+.metric:before{display:none!important}
+.metric b{font-size:32px!important;color:#f2d29f!important}
+.metric:hover{transform:none!important;box-shadow:none!important;border-color:#82745f!important}
+.dz-business-home{
+ background:#21272a!important;border:1px solid #404746!important;
+ padding:clamp(22px,3vw,30px)!important;
+ border-radius:19px!important;
+ margin-top:24px!important;
+}
+.dz-business-home-heading h2{font-size:22px!important}
+.dz-business-home-links{gap:13px!important}
+.dz-business-home-links>a{
+ background:#2c3235!important;
+ border:1px solid #444c4b!important;
+ box-shadow:none!important;
+ border-radius:14px!important;
+ min-height:134px!important;
+ padding:18px!important;
+}
+.dz-business-home-links>a:hover{transform:translateY(-2px);border-color:#9c8565!important;box-shadow:0 8px 23px #0002!important}
+.dz-business-home-links .dz-business-emoji{
+ background:#4a3b2b!important;color:#e8c389!important;
+ border-color:#7f6241!important
+}
+.dz-business-home-links strong{font-size:14px!important;color:#f6f0e5!important}
+.dz-business-home-links small{font-size:11px!important;color:#c1c8c9!important}
+.dz-business-link-arrow{color:#d9b47e!important}
+button,button.secondary,.dz-analytics-tile,.dz-fin-stat,.dz-ops-item,.dz-order-card,.dz-feed-item{transition:background .18s,border-color .18s,transform .2s!important}
+button{border-radius:11px!important}
+button:not(.secondary){background:#e7ba77!important;color:#2b2218!important;box-shadow:none!important}
+button:not(.secondary):hover{background:#f0ca8c!important;box-shadow:none!important;filter:none!important}
+button.secondary{background:#343c41!important;color:#efebe4!important;border:1px solid #505c60!important}
+button.secondary:hover{background:#424a4e!important;box-shadow:none!important;filter:none!important}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #f2cb91!important;outline-offset:3px}
+input:not([type=checkbox]):not([type=radio]),select,textarea{
+ background:#181f24!important;
+ border:1px solid #526068!important;
+ color:#f4f1ea!important;
+ border-radius:11px!important;
+ box-shadow:none!important;
+}
+input:focus,select:focus,textarea:focus{
+ border-color:#c8ac7f!important;
+ outline:2px solid #e5c18b32!important;
+}
+.dz-field-block,.dz-editor,.dz-compose-grid,.dz-analytics-panel,.dz-finance-panel,.dz-finance-month-chart,.dz-finance-month-breakdown,.dz-ops-panel,.dz-menu-photo-panel{
+ box-shadow:none!important;
+ border-radius:16px!important;
+}
+.dz-field-block{margin-bottom:19px!important}
+.dz-section-heading,.dz-analytics-top,.dz-finance-heading{margin-bottom:27px!important}
+.dz-section-heading h2,.dz-analytics-top h2,.dz-finance-heading h2{margin-bottom:9px!important}
+.dz-format-strip{gap:12px!important;margin-bottom:24px!important}
+.dz-format-strip button{border:1px solid #565f60!important;background:#30383c!important;color:#f0e9de!important;min-height:61px!important}
+.dz-format-strip button.active,.dz-format-strip button[aria-pressed=true]{border-color:#c8a575!important;background:#4d4031!important;color:#f8e7cd!important}
+.dz-compose-grid{gap:clamp(18px,3vw,34px)!important}
+.dz-analytics-panel{background:#282e33!important;border-color:#465057!important;padding:clamp(19px,2.6vw,26px)!important}
+.dz-analytics-tile{background:#2a3035!important;border:1px solid #454e52!important}
+.dz-analytics-tile:hover{transform:translateY(-2px)!important;box-shadow:none!important;border-color:#957b59!important}
+.dz-analytics-toolbar{background:#2b3031!important;border-color:#4d534f!important;padding:18px!important}
+.dz-stat,.dz-fin-stat,.dz-ops-stats article,.dz-ops-goal-summary>div,.dz-order-card{
+ background:#2a3034!important;
+ border:1px solid #474f54!important;
+ box-shadow:none!important
+}
+.dz-finance,.dz-social-analytics,.dz-ops,.dz-orders{background:#20252a!important;border:1px solid #3e474b!important}
+.dz-finance-monthly{background:#282d2e!important;border:1px solid #50534f!important;padding:clamp(20px,3vw,30px)!important}
+.dz-finance-month-summary,.dz-finance-summary{gap:14px!important;margin-block:16px 23px!important}
+.dz-fin-stat{padding:clamp(17px,2vw,24px)!important}
+.dz-fin-stat:hover{transform:none!important;border-color:#817968!important}
+.dz-fin-stat strong{font-size:clamp(22px,2.9vw,33px)!important}
+.dz-finance-month-chart,.dz-finance-month-breakdown,.dz-finance-panel{background:#262d32!important;border-color:#444f55!important}
+.dz-finance-month-row.selected{background:#52453755!important}
+.dz-finance-weekbar{background:#2a3032!important;border-color:#454e51!important}
+.dz-finance-history{margin-top:18px!important}
+.dz-ops-item:hover,.dz-order-card:hover{transform:none!important}
+.dz-analytics-icon{box-shadow:none!important}
+.dz-history-coverage,.dz-finance-weekend{background:#39352d!important;border-color:#71644e!important}
+body.dz-one-view main#home.dz-view-ready > section[id].dz-route-enter:not([hidden]){
+ animation:dzCalmEnter .26s ease-out both!important
+}
+@keyframes dzCalmEnter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:1500px){main{max-width:1460px!important}}
+@media(max-width:1100px){main{padding:25px!important}.dz-business-home-links{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:760px){
+ aside{width:262px!important}
+ header{margin-left:0!important;min-height:62px!important;padding:12px 14px!important}
+ main{margin-left:0!important;padding:19px 14px 110px!important}
+ section{border-radius:16px!important;padding:18px!important;margin:17px 0!important}
+ main>h1{font-size:32px!important}
+ .hero{min-height:215px!important;gap:12px!important;padding:23px 19px!important}
+ .hero h2{font-size:clamp(29px,7vw,39px)!important}
+ .hero .hero-logo{max-width:102px!important}
+ .metrics{gap:9px!important;margin:17px 0!important}
+ .metric{padding:14px!important}
+ .metric b{font-size:24px!important}
+ .dz-business-home{padding:18px!important;margin:18px 0!important}
+ .dz-business-home-links{gap:10px!important}
+ .dz-business-home-links>a{padding:13px!important;min-height:126px!important}
+ .dz-business-home-links strong{font-size:12px!important}
+ .dz-business-home-links small{font-size:10px!important}
+ .dz-finance-month-summary,.dz-finance-summary{gap:8px!important}
+ .dz-fin-stat{padding:12px 10px!important}
+ .dz-fin-stat strong{font-size:clamp(17px,4vw,24px)!important}
+ .dz-analytics-panel{padding:17px!important}
+ .dz-format-strip{gap:8px!important}
+ .dz-format-strip button{min-height:53px!important}
+ .dz-compose-grid{gap:17px!important}
+}
+@media(max-width:430px){
+ .dz-business-home-links{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .dz-finance-summary,.dz-finance-month-summary{grid-template-columns:1fr!important}
+ .dz-fin-stat strong{font-size:28px!important}
+ .dz-analytics-cards{grid-template-columns:1fr!important}
+}
+@media(hover:none){aside a:hover,.metric:hover,.dz-business-home-links>a:hover,.dz-analytics-tile:hover{transform:none!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
