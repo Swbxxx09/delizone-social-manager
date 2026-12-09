@@ -62,3 +62,20 @@
 @media(max-width:760px){.dz-ops{padding:16px!important}.dz-ops-stats{gap:7px}.dz-ops-stats article{padding:11px!important}.dz-ops-stats strong{font-size:25px}.dz-ops-panel{padding:15px}.dz-ops-item{align-items:flex-start}.dz-ops-actions{width:100%}.dz-ops-actions button{flex:1}.dz-ops-goal-summary{gap:7px}.dz-ops-goal-summary>div{padding:10px}.dz-ops-goal-summary strong{font-size:17px}}
 @media(max-width:410px){.dz-ops-stats{grid-template-columns:1fr 1fr}.dz-ops-stats article:last-child{grid-column:1/-1}.dz-ops-goal-summary{grid-template-columns:1fr}.dz-ops-two{grid-template-columns:1fr}.dz-ops-goal-item{grid-template-columns:1fr 55px}.dz-ops-goal-item span{grid-column:1;grid-row:2}.dz-ops-goal-item b{grid-column:2;grid-row:1/3}}
 @media(prefers-reduced-motion:reduce){.dz-ops-progress span{transition:none!important}}
+
+
+/* Business hub shortcuts */
+.dz-business-home{padding:22px;border:1px solid #353e46;border-radius:18px;background:linear-gradient(115deg,#222a34,#1a2028);margin:21px 0 25px}
+.dz-business-home-heading h2{font:800 22px 'Bricolage Grotesque',system-ui,sans-serif;color:#fff0d4;margin:6px 0}
+.dz-business-home-heading p{color:#b2bdc8!important;font-size:12px!important;margin:0 0 17px}
+.dz-business-home-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dz-business-home-links>a{position:relative;text-decoration:none;display:flex;flex-direction:column;gap:7px;background:#2c3540;border:1px solid #47505a;border-radius:13px;min-height:139px;padding:17px 12px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.dz-business-home-links>a:hover,.dz-business-home-links>a:focus-visible{transform:translateY(-3px);border-color:#f3ba63;box-shadow:0 9px 20px #0004}
+.dz-business-home-links .dz-business-emoji{display:grid;place-items:center;border:1px solid #9a753a;background:#473a26;color:#ffca77;font-size:22px;font-weight:900;border-radius:9px;width:36px;height:36px}
+.dz-business-home-links strong{color:#fff;font-size:13px}
+.dz-business-home-links small{color:#b6c4d1;font-size:10px;line-height:1.5}
+.dz-business-link-arrow{position:absolute;right:13px;top:17px;color:#ffcf7c;font-size:17px}
+@media(max-width:1050px){.dz-business-home-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.dz-business-home{padding:16px;margin:14px 0}.dz-business-home-links>a{min-height:132px;padding:12px}.dz-business-home-links strong{font-size:12px}}
+@media(max-width:370px){.dz-business-home-links{gap:7px}.dz-business-home-links>a{min-height:143px}}
+@media(prefers-reduced-motion:reduce){.dz-business-home-links>a{transition:none!important}}
