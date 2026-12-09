@@ -205,7 +205,7 @@ if(result){
 refresh();
 
 const mobile=document.createElement('nav');mobile.className='dz-mobile-bottom';mobile.setAttribute('aria-label','Navegación rápida');
-const navItems=[['#home','⌂','Inicio'],['#compose','＋','Crear'],['#finanzas','＄','Finanzas'],['#calendar','▦','Calendario'],['#connections','⚙','Conectar']];
+const navItems=[['#home','⌂','Inicio'],['#compose','＋','Crear'],['#finanzas','＄','Finanzas'],['#inventario','▤','Inventario'],['#metas','◎','Metas']];
 for(const [target,icon,title] of navItems){
  const a=el('a','');
  a.href=target;a.append(el('b','',icon),el('span','',title));
