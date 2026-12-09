@@ -37,7 +37,7 @@ CATALOG={
 DB_LOCK=threading.RLock()
 RATE_LOCK=threading.Lock()
 RATE={}
-STATUSES=("pending","preparing","out_for_delivery","completed","cancelled")
+STATUSES=("pending","confirmed","preparing","out_for_delivery","completed","cancelled")
 def db_path():
  value=os.environ.get("DZ_ORDER_DB_PATH","").strip()
  if not value or not os.path.isabs(value):return None
