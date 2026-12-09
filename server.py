@@ -295,8 +295,7 @@ class Handler(BaseHTTPRequestHandler):
     else:reason="provider"
     return self.redirect("/?connection="+reason+"#connections")
   if path!="/":return self.send("No encontrado",404)
-  if self.authenticated():return self.send((ROOT/"index.html").read_text(encoding="utf-8"))
-  self.send(LOGIN.replace("MESSAGE",""))
+  return self.send((ROOT/"public.html").read_text(encoding="utf-8"))
  def do_POST(self):
   path=urllib.parse.urlsplit(self.path).path
   if path=="/login":
@@ -316,7 +315,7 @@ class Handler(BaseHTTPRequestHandler):
    actual=hashlib.pbkdf2_hmac("sha256",pw.encode(),SALT,600000).hex()
    if user=="DELIZONE2027" and (hmac.compare_digest(pw.encode(),configured.encode()) if configured else hmac.compare_digest(actual,DIGEST)):
     token=secrets.token_urlsafe(32);SESSIONS[token]=time.time()+28800
-    return self.redirect("/",cookie="dz="+token+"; Path=/; HttpOnly; SameSite=Lax; Max-Age=28800")
+    return self.redirect("/admin/dashboard",cookie="dz="+token+"; Path=/; HttpOnly; SameSite=Lax; Max-Age=28800")
    with LOGIN_LOCK:LOGIN_ATTEMPTS.setdefault(ip,[]).append(time.time())
    time.sleep(1)
    return self.send(LOGIN.replace("MESSAGE","Usuario o contraseña incorrectos."),401)
