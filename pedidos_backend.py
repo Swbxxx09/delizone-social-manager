@@ -84,6 +84,12 @@ def conn():
  existing={r[1] for r in database.execute("PRAGMA table_info(orders)").fetchall()}
  for field,kind in (("service","TEXT NOT NULL DEFAULT 'delivery'"),("delivery_fee","INTEGER NOT NULL DEFAULT 0"),("total","INTEGER NOT NULL DEFAULT 0"),("receipt","BLOB"),("receipt_type","TEXT")):
   if field not in existing:database.execute("ALTER TABLE orders ADD COLUMN "+field+" "+kind)
+ database.execute("""CREATE TABLE IF NOT EXISTS menu_photos (
+  product_id TEXT PRIMARY KEY,
+  data BLOB NOT NULL,
+  mime TEXT NOT NULL,
+  updated TEXT NOT NULL
+ )""")
  database.commit()
  return database
 def validtext(value,maxlen,required=False):
@@ -186,4 +192,43 @@ def receipt_for(number):
    result=db.execute("SELECT receipt,receipt_type FROM orders WHERE id=?",(number,)).fetchone()
    if not result or not result["receipt"] or result["receipt_type"] not in ("image/jpeg","image/png","image/webp"):raise ValueError("Sin comprobante.")
    return result["receipt"],result["receipt_type"]
+  finally:db.close()
+
+def photo_ids():
+ if not enabled():return []
+ with DB_LOCK:
+  db=conn()
+  try:return [row[0] for row in db.execute("SELECT product_id FROM menu_photos").fetchall()]
+  finally:db.close()
+
+def store_product_photo(product_id,raw):
+ if not enabled():raise RuntimeError("Configura el almacenamiento permanente para publicar fotos.")
+ if product_id not in CATALOG:raise ValueError("Producto no disponible.")
+ if not isinstance(raw,str) or len(raw)>1900000:raise ValueError("Foto demasiado grande.")
+ m=re.fullmatch(r"data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)",raw)
+ if not m:raise ValueError("Formato de foto inválido. Usa JPG, PNG o WebP.")
+ try:data=base64.b64decode(m.group(2),validate=True)
+ except Exception:raise ValueError("Foto inválida.")
+ mime="image/"+m.group(1)
+ if not 100<len(data)<=1250000:raise ValueError("Foto fuera del límite de 1,25 MB.")
+ if mime=="image/jpeg" and not data.startswith(b"\\xff\\xd8\\xff"):raise ValueError("Formato JPG inválido.")
+ if mime=="image/png" and not data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):raise ValueError("Formato PNG inválido.")
+ if mime=="image/webp" and not (data[:4]==b"RIFF" and data[8:12]==b"WEBP"):raise ValueError("Formato WebP inválido.")
+ with DB_LOCK:
+  db=conn()
+  try:
+   db.execute("INSERT INTO menu_photos(product_id,data,mime,updated) VALUES(?,?,?,?) ON CONFLICT(product_id) DO UPDATE SET data=excluded.data,mime=excluded.mime,updated=excluded.updated",
+    (product_id,data,mime,datetime.now(timezone.utc).isoformat()))
+   db.commit()
+  finally:db.close()
+ return {"ok":True}
+
+def get_product_photo(product_id):
+ if product_id not in CATALOG or not enabled():raise ValueError("Foto no disponible")
+ with DB_LOCK:
+  db=conn()
+  try:
+   row=db.execute("SELECT data,mime FROM menu_photos WHERE product_id=?",(product_id,)).fetchone()
+   if not row:raise ValueError("Foto no disponible.")
+   return row["data"],row["mime"]
   finally:db.close()
