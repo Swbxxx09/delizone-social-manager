@@ -28,13 +28,16 @@ const catalog=[
 {id:'soda-michelada-sin-licor',category:'Bebidas',name:'Soda michelada sin licor',price:7000,ingredients:'Bebida sin alcohol.'}
 ];
 const $=id=>document.getElementById(id),cop=value=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(value);
-const cart=[];let selectedCategory='Todos',enabled=false,busy=false;
+const cart=[];let selectedCategory='Todos',enabled=false,busy=false,nequiNumber=null;const DELIVERY_FEE=2000;
 const categories=['Todos',...new Set(catalog.map(i=>i.category))];
 function element(tag,content,cls){const el=document.createElement(tag);if(content!==undefined)el.textContent=content;if(cls)el.className=cls;return el}
 function renderMenu(){
  $('filters').replaceChildren();for(const category of categories){const button=element('button',category,category===selectedCategory?'active':'');button.type='button';button.addEventListener('click',()=>{selectedCategory=category;renderMenu()});$('filters').append(button)}
  $('products').replaceChildren();for(const item of catalog.filter(p=>selectedCategory==='Todos'||p.category===selectedCategory)){
-  const card=element('article',undefined,'product');card.append(element('span',item.category,'tag'),element('h3',item.name),element('p',item.ingredients,'desc'));
+  const card=element('article',undefined,'product');card.classList.add('dz-animated-product');
+  const art=element('div',undefined,'dz-product-visual');
+  const emoji=element('span',item.category==='Hamburguesas'?'🍔':item.category==='Perros calientes'?'🌭':item.category==='Bebidas'?'🥤':item.category==='Salchipapas'?'🍟':'🍽️','dz-product-emoji');
+  art.append(emoji);card.append(art,element('span',item.category,'tag'),element('h3',item.name),element('p',item.ingredients,'desc'));
   const row=element('div');row.append(element('strong',cop(item.price),'price'));
   const button=element('button','＋ Agregar','add');button.type='button';button.addEventListener('click',()=>{
    const found=cart.find(p=>p.id===item.id);
@@ -60,15 +63,19 @@ function renderCart(){
   const notes=element('textarea');notes.maxLength=300;notes.placeholder='Ej.: sin cebolla, sin salsa tártara, papas paprika';notes.value=line.notes;notes.addEventListener('input',()=>{line.notes=notes.value});
   row.append(label,notes);root.append(row);
  });
- $('subtotal').textContent=cop(total);$('cartCount').textContent=count+' productos';$('cartLink').textContent='Ver pedido · '+count+' productos · '+cop(total);
- $('orderSend').disabled=!enabled||!count||busy;
+ $('subtotal').textContent=cop(total);$('cartCount').textContent=count+' productos';$('cartLink').textContent='Ir a pagar · '+count+' productos · '+cop(total);
+ $('cartLink').disabled=!count;
+ const fee=document.querySelector('input[name="service"]:checked')?.value==='pickup'?0:DELIVERY_FEE;
+ $('deliveryFee').textContent=cop(fee);$('grandTotal').textContent=cop(total+fee);
+ $('feeLabel').textContent=fee?'Domicilio':'Recoger en el local';
+ $('orderSend').disabled=!enabled||!count||busy||($('payment').value==='Transferencia'&&!nequiNumber);
 }
 function notice(msg,success=false){const n=$('orderNotice');n.className=success?'success':'warning';n.textContent=msg}
 async function availability(){
  try{
   const response=await fetch('/api/order-availability',{cache:'no-store'});
   if(!response.ok)throw Error('No se pudo comprobar el servicio');
-  const data=await response.json();enabled=data.accepting===true;
+  const data=await response.json();enabled=data.accepting===true;nequiNumber=typeof data.nequiNumber==='string'&&/^3\\d{9}$/.test(data.nequiNumber)?data.nequiNumber:null;updatePayment();
   notice(enabled?'Recibimos solicitudes de domicilio. Te confirmaremos disponibilidad y costo de envío antes de preparar tu pedido.':(data.message||'Los pedidos en línea no están habilitados actualmente.'));
  }catch{enabled=false;notice('No se pudo confirmar la conexión con el negocio. Por ahora no podemos recibir pedidos por esta página.')}
  renderCart();
@@ -76,15 +83,59 @@ async function availability(){
 $('orderForm').addEventListener('submit',async event=>{
  event.preventDefault();if(!enabled||busy||!cart.length)return;
  busy=true;renderCart();
- const payload={customer:$('customer').value.trim(),phone:$('phone').value.trim(),address:$('address').value.trim(),neighborhood:$('neighborhood').value.trim(),reference:$('reference').value.trim(),payment:$('payment').value,instructions:$('instructions').value.trim(),website:$('website').value,items:cart.map(x=>({id:x.id,qty:x.qty,notes:x.notes.trim()}))};
+ const payload={customer:$('customer').value.trim(),phone:$('phone').value.trim(),address:$('address').value.trim(),neighborhood:$('neighborhood').value.trim(),reference:$('reference').value.trim(),service:document.querySelector('input[name="service"]:checked').value,payment:$('payment').value,instructions:$('instructions').value.trim(),website:$('website').value,items:cart.map(x=>({id:x.id,qty:x.qty,notes:x.notes.trim()}))};
+ if(payload.payment==='Transferencia'){
+  const file=$('paymentReceipt').files[0];
+  if(!file||file.size>2_000_000||!['image/jpeg','image/png','image/webp'].includes(file.type)){
+   busy=false;renderCart();notice('Adjunta una captura JPG, PNG o WebP de máximo 2 MB.');return;
+  }
+  try{payload.receipt=await readReceipt(file)}catch{busy=false;renderCart();notice('No se pudo leer la captura del pago.');return}
+ }
  try{
   const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json','X-DZ-Request':'1'},body:JSON.stringify(payload)});
   const data=await r.json().catch(()=>({}));
   if(!r.ok)throw Error(data.error||'No se pudo registrar el pedido');
-  notice('Solicitud #'+data.number+' enviada correctamente. Deli Zone debe confirmar el pedido y el costo de entrega antes de prepararlo.',true);
-  cart.splice(0);$('orderForm').reset();
+  notice('Solicitud #'+data.number+' recibida. Total: '+cop(data.total)+'. El negocio confirmará el pedido y verificará el pago cuando corresponda.',true);
+  cart.splice(0);$('orderForm').reset();updateService();updatePayment();
  }catch(error){notice(error.message+' No se registró el pedido; inténtalo nuevamente o comunícate con el negocio.')}
  finally{busy=false;renderCart()}
 });
-renderMenu();renderCart();availability();
+
+function readReceipt(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(file);
+ });
+}
+function updateService(){
+ const pickup=document.querySelector('input[name="service"]:checked')?.value==='pickup';
+ $('deliveryFields').hidden=pickup;$('pickupMessage').hidden=!pickup;$('address').required=!pickup;
+ renderCart();
+}
+function updatePayment(){
+ const transfer=$('payment').value==='Transferencia';
+ $('transferFields').hidden=!transfer;$('paymentReceipt').required=transfer;
+ $('nequiNumber').textContent=nequiNumber?'Nequi: '+nequiNumber:'Nequi pendiente de configuración por Deli Zone.';
+ if(transfer&&!nequiNumber)notice('Nequi aún no está configurado. Elige efectivo o consulta con Deli Zone.');
+ renderCart();
+}
+function switchCheckout(show){
+ if(show&&!cart.length)return;
+ $('productos').hidden=show;$('checkout').hidden=!show;
+ document.body.classList.toggle('is-checkout',show);
+ if(show){window.scrollTo({top:0,behavior:'smooth'});$('checkout').scrollIntoView({block:'start',behavior:'smooth'})}
+ else {window.scrollTo({top:0,behavior:'smooth'})}
+}
+$('cartLink').addEventListener('click',()=>switchCheckout(true));
+$('backToMenu').addEventListener('click',()=>switchCheckout(false));
+document.querySelectorAll('input[name="service"]').forEach(r=>r.addEventListener('change',updateService));
+$('payment').addEventListener('change',updatePayment);
+$('paymentReceipt').addEventListener('change',()=>{
+ const file=$('paymentReceipt').files[0],img=$('paymentPreview');
+ img.hidden=true;
+ if(!file)return;
+ if(file.size>2_000_000||!['image/jpeg','image/png','image/webp'].includes(file.type)){notice('Imagen no válida o mayor que 2 MB.');$('paymentReceipt').value='';return}
+ const url=URL.createObjectURL(file);img.onload=()=>URL.revokeObjectURL(url);img.src=url;img.hidden=false;
+});
+
+renderMenu();updateService();updatePayment();availability();
 })();
