@@ -1,0 +1,64 @@
+
+/* DELI ZONE | Inventory and sales-goal tools */
+.dz-ops{background:linear-gradient(150deg,#1b222b,#191e25)!important;color:#f5f5f5!important;border:1px solid #465260!important;overflow:visible!important}
+.dz-ops-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.dz-ops-heading>div{flex:1;min-width:0}
+.dz-ops-heading h2{font:800 clamp(25px,3.5vw,35px) 'Bricolage Grotesque',system-ui,sans-serif!important;color:#ffcf7e;letter-spacing:-.8px;margin:8px 0!important}
+.dz-ops-heading p,.dz-ops-panel p{font-size:12px!important;color:#b8c4d0!important;line-height:1.65}
+.dz-ops-heading button{font-size:11px!important}
+.dz-ops-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.dz-ops-stats article{margin:0!important;padding:18px!important;background:#252e38!important;border:1px solid #465360!important;border-radius:14px}
+.dz-ops-stats small{font-size:10px!important;color:#bfccd6!important}
+.dz-ops-stats strong{display:block;font:800 clamp(25px,3vw,38px) 'Bricolage Grotesque',sans-serif;color:#ffd17c;margin-top:10px}
+.dz-ops-stats article:nth-child(2) strong{color:#f0bd79}.dz-ops-stats article:nth-child(3) strong{color:#f2a6a2}
+.dz-ops-layout{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:16px}
+.dz-ops-panel{background:#242c37;border:1px solid #455363;border-radius:16px;padding:20px;min-width:0;margin:0 0 17px}
+.dz-ops-panel h3{font:800 18px 'Bricolage Grotesque',sans-serif;color:#fff2df;margin:0 0 10px}
+.dz-ops-panel label{font-size:11px;font-weight:800;color:#d3dce4;display:flex;flex-direction:column;gap:7px;margin:10px 0}
+.dz-ops-panel input,.dz-ops-panel select{min-width:0;width:100%;margin:0!important;background:#151d26!important;border:1px solid #586577!important;color:#f6f6f6!important;padding:11px 12px!important;font-size:14px!important;border-radius:9px!important;min-height:44px}
+.dz-ops-panel input:focus,.dz-ops-panel select:focus{outline:2px solid #dfaf56;border-color:#ffc568}
+.dz-ops-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dz-ops-panel button,.dz-ops-file{font-size:11px!important;min-height:42px!important}
+.dz-ops-form>button,.dz-ops-goal-form button{width:100%;background:linear-gradient(110deg,#ffcf6b,#faaa39)!important;color:#292014!important;font-weight:900!important;margin:14px 0 0!important}
+#dzInvNotice,#dzGoalNotice{min-height:14px;font-size:11px!important;color:#a7e0b8!important;margin:10px 0!important}
+.dz-ops-shopping{display:flex;flex-direction:column;gap:8px;margin:13px 0}
+.dz-ops-shopping-row{padding:11px 12px;background:#1b2430;border:1px solid #495565;border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dz-ops-shopping-row span{font-size:11px;line-height:1.6;color:#e8d9c0}
+.dz-ops-alert{font-size:10px;color:#ffd58a;background:#55432c;padding:5px 8px;border-radius:13px;white-space:nowrap}
+.dz-ops-empty{font-size:12px!important;color:#b8c3ce!important;text-align:center;padding:22px;border:1px dashed #526174;border-radius:10px}
+.dz-ops-list-heading{display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap}
+.dz-ops-search{min-width:180px;max-width:280px;flex:1}
+.dz-ops-inventory-list{display:grid;gap:9px;margin:16px 0}
+.dz-ops-item{display:flex;align-items:center;gap:13px;padding:13px;border:1px solid #495765;border-radius:12px;background:#1c252e;flex-wrap:wrap}
+.dz-ops-item.low{border-color:#a9773a;background:#332b25}
+.dz-ops-item-main{display:flex;flex-direction:column;gap:5px;min-width:150px;flex:1}
+.dz-ops-item-main strong{font-size:13px;color:#fff}.dz-ops-item-main small{font-size:10px;color:#b4c3cf}
+.dz-ops-item-stock{font-size:14px;color:#abebc2;white-space:nowrap}.dz-ops-item.low .dz-ops-item-stock{color:#ffd084}
+.dz-ops-actions{display:flex;gap:6px;flex-wrap:wrap}
+.dz-ops-actions button{font-size:10px!important;padding:8px 9px!important;min-height:34px!important;margin:0!important;background:#374452!important;color:#e7edf5!important}
+.dz-ops-actions button:last-child{color:#ffb1a9!important;background:#483537!important}
+.dz-ops-footer{display:flex;gap:9px;flex-wrap:wrap}
+.dz-ops-footer button,.dz-ops-file{background:#394553!important;color:#e4edf5!important;border:1px solid #596878!important;padding:10px 12px!important;border-radius:9px!important;margin:0!important;cursor:pointer}
+.dz-ops-file{font-weight:800;display:flex!important;align-items:center!important;gap:5px}.dz-ops-file input{display:none}
+.dz-ops-fine{font-size:10px!important;color:#a5b3c2!important;margin-top:16px!important}
+.dz-ops-goal-head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.dz-ops-goal-head>div{flex:1;min-width:200px}
+.dz-ops-goal-head label{min-width:160px}
+.dz-ops-goal-form{display:flex;align-items:end;gap:11px;flex-wrap:wrap;margin:15px 0}
+.dz-ops-goal-form label{flex:1;min-width:220px}.dz-ops-goal-form button{flex:1;width:auto;min-width:150px;max-width:240px}
+.dz-ops-goal-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:19px 0}
+.dz-ops-goal-summary>div{background:#1b252e;border:1px solid #485461;border-radius:12px;padding:14px}
+.dz-ops-goal-summary small{font-size:10px;color:#bdc9d5}
+.dz-ops-goal-summary strong{font:800 clamp(17px,2vw,24px) 'Bricolage Grotesque',system-ui,sans-serif;color:#ffce80;display:block;margin-top:9px;overflow-wrap:anywhere}
+.dz-ops-progress{height:19px;border:1px solid #536273;background:#131d26;border-radius:19px;overflow:hidden}
+.dz-ops-progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#78cd96,#dfbd58);transition:width .3s}
+.dz-ops-goal-foot{display:flex;gap:13px;justify-content:space-between;align-items:center;margin-top:11px;flex-wrap:wrap}
+.dz-ops-goal-foot strong{color:#ffce80;font-size:18px}.dz-ops-goal-foot span{font-size:11px;color:#bdc9d5}
+.dz-ops-goal-history{display:grid;gap:8px}
+.dz-ops-goal-item{display:grid;grid-template-columns:1fr 1.4fr 65px;align-items:center;gap:8px;padding:12px;background:#1b252f;border:1px solid #41505e;border-radius:10px}
+.dz-ops-goal-item strong{font-size:12px;color:#ffe0aa;text-transform:capitalize}
+.dz-ops-goal-item span{font-size:11px;color:#c3d0db}
+.dz-ops-goal-item b{text-align:right;font-size:13px;color:#a7dfb6}
+@media(max-width:950px){.dz-ops-layout{grid-template-columns:1fr}}
+@media(max-width:760px){.dz-ops{padding:16px!important}.dz-ops-stats{gap:7px}.dz-ops-stats article{padding:11px!important}.dz-ops-stats strong{font-size:25px}.dz-ops-panel{padding:15px}.dz-ops-item{align-items:flex-start}.dz-ops-actions{width:100%}.dz-ops-actions button{flex:1}.dz-ops-goal-summary{gap:7px}.dz-ops-goal-summary>div{padding:10px}.dz-ops-goal-summary strong{font-size:17px}}
+@media(max-width:410px){.dz-ops-stats{grid-template-columns:1fr 1fr}.dz-ops-stats article:last-child{grid-column:1/-1}.dz-ops-goal-summary{grid-template-columns:1fr}.dz-ops-two{grid-template-columns:1fr}.dz-ops-goal-item{grid-template-columns:1fr 55px}.dz-ops-goal-item span{grid-column:1;grid-row:2}.dz-ops-goal-item b{grid-column:2;grid-row:1/3}}
+@media(prefers-reduced-motion:reduce){.dz-ops-progress span{transition:none!important}}
