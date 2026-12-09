@@ -215,7 +215,7 @@ class Handler(BaseHTTPRequestHandler):
    provider=urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("provider",[""])[0]
    if provider not in ("meta","tiktok"):return self.send("Proveedor inválido",400)
    with SOCIAL_LOCK:cfg=SOCIAL_CONFIG[provider].copy()
-   if not cfg:return self.redirect("/?connection=missing#connections")
+   if not cfg:return self.redirect("/admin/dashboard?connection=missing#connections")
    state=secrets.token_urlsafe(32)
    with SOCIAL_LOCK:
     for k,v in list(OAUTH_STATES.items()):
@@ -238,10 +238,10 @@ class Handler(BaseHTTPRequestHandler):
    state=q.get("state",[""])[0]
    with SOCIAL_LOCK:record=OAUTH_STATES.pop(state,None)
    if not record or record["provider"]!=provider or record["expires"]<time.time() or SESSIONS.get(record["session"],0)<time.time():
-    return self.redirect("/?connection=invalid#connections")
-   if q.get("error") or not q.get("code"):return self.redirect("/?connection=cancelled#connections")
+    return self.redirect("/admin/dashboard?connection=invalid#connections")
+   if q.get("error") or not q.get("code"):return self.redirect("/admin/dashboard?connection=cancelled#connections")
    with SOCIAL_LOCK:cfg=SOCIAL_CONFIG[provider].copy()
-   if not cfg:return self.redirect("/?connection=missing#connections")
+   if not cfg:return self.redirect("/admin/dashboard?connection=missing#connections")
    stage="token"
    try:
     uri=oauth_callback(provider,public_origin(self))
@@ -278,7 +278,7 @@ class Handler(BaseHTTPRequestHandler):
     with SOCIAL_LOCK:
      SOCIAL_ACCOUNTS[provider]=accounts
      ANALYTICS_CACHE["expires"]=0
-    return self.redirect("/?connection=ok#connections")
+    return self.redirect("/admin/dashboard?connection=ok#connections")
    except Exception as exc:
     # Only a fixed diagnostic code goes to the browser; never disclose tokens,
     # OAuth codes, private secrets or raw provider responses.
@@ -293,7 +293,7 @@ class Handler(BaseHTTPRequestHandler):
      if any(t in description for t in ("permission","access","scope")):reason="permissions"
      else:reason="pages_api"
     else:reason="provider"
-    return self.redirect("/?connection="+reason+"#connections")
+    return self.redirect("/admin/dashboard?connection="+reason+"#connections")
   if path!="/":return self.send("No encontrado",404)
   return self.send((ROOT/"public.html").read_text(encoding="utf-8"))
  def do_POST(self):
@@ -319,6 +319,19 @@ class Handler(BaseHTTPRequestHandler):
    with LOGIN_LOCK:LOGIN_ATTEMPTS.setdefault(ip,[]).append(time.time())
    time.sleep(1)
    return self.send(LOGIN.replace("MESSAGE","Usuario o contraseña incorrectos."),401)
+  if path=="/api/orders":
+   if not self.api_request():return self.send_json({"error":"Solicitud inválida."},403)
+   try:return self.send_json(pedidos_backend.submit(self.read_json(32768),self.client_address[0]),201)
+   except ValueError as e:return self.send_json({"error":str(e)},400)
+   except Exception:return self.send_json({"error":"No se pudo recibir el pedido."},503)
+  if path=="/api/orders/status":
+   if not self.authenticated():return self.reject()
+   if not self.api_request():return self.send_json({"error":"Solicitud inválida."},403)
+   try:
+    body=self.read_json()
+    return self.send_json(pedidos_backend.update_order(body.get("number"),body.get("status")))
+   except ValueError as e:return self.send_json({"error":str(e)},400)
+   except Exception:return self.send_json({"error":"No se pudo actualizar."},503)
   if not path.startswith("/api/connections/"):return self.send("No encontrado",404)
   if not self.authenticated():return self.reject()
   if not self.api_request():return self.send_json({"error":"Solicitud no autorizada."},403)
