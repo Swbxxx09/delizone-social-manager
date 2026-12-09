@@ -3,6 +3,7 @@ from pathlib import Path
 from urllib.parse import parse_qs
 from http.cookies import SimpleCookie
 import hashlib, hmac, secrets, time, os
+import pedidos_backend
 ROOT=Path(__file__).resolve().parent
 SALT=bytes.fromhex("8898c050a45d6c0efde3b1c642ce8693")
 DIGEST="23544188cd8ea5e2c94e36c2a44bc902d5c7d64d40b52ccf0896b5c28ddaa264"
