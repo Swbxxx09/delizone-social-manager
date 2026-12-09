@@ -133,7 +133,7 @@ class Handler(BaseHTTPRequestHandler):
   self.end_headers()
  def do_GET(self):
   path=urllib.parse.urlsplit(self.path).path
-  if path in ("/logo.png","/apple-touch-icon.png","/studio.css","/studio.js","/editor-pro.css","/editor-pro.js","/ai-titles.js","/analytics.js","/analytics.css","/finanzas.js","/finanzas-mensual.js","/finanzas.css","/router.js"):
+  if path in ("/logo.png","/apple-touch-icon.png","/studio.css","/studio.js","/editor-pro.css","/editor-pro.js","/ai-titles.js","/analytics.js","/analytics.css","/finanzas.js","/finanzas-mensual.js","/finanzas.css","/router.js","/operaciones.js","/operaciones.css"):
    asset=ROOT/path[1:]
    if not asset.is_file():return self.send("No encontrado",404)
    typ="image/png" if path.endswith(".png") else ("text/css; charset=utf-8" if path.endswith(".css") else "text/javascript; charset=utf-8")
